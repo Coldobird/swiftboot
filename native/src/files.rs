@@ -1,18 +1,23 @@
-//! Java's questions about files. Windows answers `GetFileAttributesEx` by opening the file, which every filter driver,
-//! such as a virus scanner, takes part in; since Windows 11 24H2 there is a call that asks the file system directly.
+//! Faster file attribute lookups. `GetFileAttributesEx` opens the file, which involves every filter driver such as a virus
+//! scanner. Windows 11 24H2 added a call that asks the file system directly.
 //! `GetVolumePathName` opens each folder of a path in turn, and Java asks it for every jar it opens.
 use crate::closing;
 use crate::image::Image;
-use crate::windows::{GetFileInformationByName, GetLastError, SetLastError, GetProcAddress, LoadLibraryExW, FileStat, ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND,
-                     FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_REPARSE_POINT, FILE_STAT_BASIC_BY_NAME, PINNED, wide};
+use crate::windows::{
+    wide, FileStat, GetFileInformationByName, GetLastError, GetProcAddress, LoadLibraryExW, SetLastError, ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND,
+    FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_REPARSE_POINT, FILE_STAT_BASIC_BY_NAME, PINNED,
+};
 use std::collections::HashMap;
 use std::mem::{transmute, zeroed};
 use std::ptr::null_mut;
-use std::sync::atomic::{AtomicUsize, Ordering::{Relaxed, SeqCst}};
+use std::sync::atomic::{
+    AtomicUsize,
+    Ordering::{Relaxed, SeqCst},
+};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-/// What `GetFileAttributesExW` fills in: attributes, three times and the size, each time and the size as two halves.
+/// `WIN32_FILE_ATTRIBUTE_DATA`
 #[repr(C)]
 pub struct AttributeData {
     attributes: u32,
@@ -33,41 +38,41 @@ struct Volume {
 
 /// Long enough for all jars of one step, short enough that a drive mounted into a folder is noticed.
 const VOLUME_KNOWN_FOR: Duration = Duration::from_secs(2);
-const STANDARD_INFORMATION: i32 = 0;
+const GET_FILE_EX_INFO_STANDARD: i32 = 0;
 
 static BY_NAME: AtomicUsize = AtomicUsize::new(0);
 static ATTRIBUTES: AtomicUsize = AtomicUsize::new(0);
 static VOLUME_PATH: AtomicUsize = AtomicUsize::new(0);
 static VOLUMES: Mutex<Option<HashMap<Vec<u16>, Volume>>> = Mutex::new(None);
 
-enum Answer {
+enum Lookup {
     Found(FileStat),
     Missing(u32),
     Unknown,
 }
 
-unsafe fn ask(path: *const u16) -> Answer {
+unsafe fn look_up(path: *const u16) -> Lookup {
     let by_name = BY_NAME.load(Relaxed);
     if by_name == 0 {
-        return Answer::Unknown;
+        return Lookup::Unknown;
     }
     let mut stat: FileStat = zeroed();
     let call: GetFileInformationByName = transmute(by_name);
     if call(path, FILE_STAT_BASIC_BY_NAME, &mut stat, size_of::<FileStat>() as u32) != 0 {
-        return Answer::Found(stat);
+        return Lookup::Found(stat);
     }
     match GetLastError() {
-        error @ (ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND) => Answer::Missing(error),
-        _ => Answer::Unknown,
+        error @ (ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND) => Lookup::Missing(error),
+        _ => Lookup::Unknown,
     }
 }
 
 unsafe extern "system" fn attributes(path: *const u16, level: i32, result: *mut AttributeData) -> i32 {
     closing::before_use(path);
-    if level == STANDARD_INFORMATION && !path.is_null() && !result.is_null() {
+    if level == GET_FILE_EX_INFO_STANDARD && !path.is_null() && !result.is_null() {
         let saved = GetLastError();
-        match ask(path) {
-            Answer::Found(stat) if stat.attributes & FILE_ATTRIBUTE_REPARSE_POINT == 0 => {
+        match look_up(path) {
+            Lookup::Found(stat) if stat.attributes & FILE_ATTRIBUTE_REPARSE_POINT == 0 => {
                 let halves = |value: i64| [value as u32, (value >> 32) as u32];
                 let [size_low, size_high] = halves(stat.size);
                 *result = AttributeData {
@@ -81,7 +86,7 @@ unsafe extern "system" fn attributes(path: *const u16, level: i32, result: *mut 
                 SetLastError(saved);
                 return 1;
             }
-            Answer::Missing(error) => {
+            Lookup::Missing(error) => {
                 SetLastError(error);
                 return 0;
             }
@@ -137,7 +142,8 @@ unsafe fn folder_of_plain_file(path: *const u16) -> Option<Vec<u16>> {
         return None;
     }
     let mut data: AttributeData = zeroed();
-    if attributes(path, STANDARD_INFORMATION, &mut data) == 0 || data.attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT) != 0 {
+    if attributes(path, GET_FILE_EX_INFO_STANDARD, &mut data) == 0 || data.attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT) != 0
+    {
         return None;
     }
     let length = (0..).take_while(|&i| *path.add(i) != 0).count();
@@ -149,10 +155,11 @@ unsafe fn folder_of_plain_file(path: *const u16) -> Option<Vec<u16>> {
     Some(path[..end].to_vec())
 }
 
-/// Returns how many of Java's calls were replaced.
+/// Returns how many functions were replaced.
 pub fn install() -> i32 {
-    let system = |library, function| Image::loaded(library).and_then(|image| image.import(function));
-    let (Some(attributes_import), Some(volume_import)) = (system("nio.dll", c"GetFileAttributesExW"), system("nio.dll", c"GetVolumePathNameW")) else {
+    let import = |library, function| Image::loaded(library).and_then(|image| image.import(function));
+    let (Some(attributes_import), Some(volume_import)) = (import("nio.dll", c"GetFileAttributesExW"), import("nio.dll", c"GetVolumePathNameW"))
+    else {
         return 0;
     };
     if !*PINNED || ATTRIBUTES.compare_exchange(0, attributes_import.get(), SeqCst, SeqCst).is_err() {
@@ -160,15 +167,19 @@ pub fn install() -> i32 {
     }
     VOLUME_PATH.store(volume_import.get(), SeqCst);
     let mut replaced = i32::from(volume_import.replace(volume_path as *const () as usize));
-    BY_NAME.store(faster_question(), SeqCst);
+    BY_NAME.store(by_name_address(), SeqCst);
     let attributes = attributes as *const () as usize;
     replaced += i32::from(attributes_import.replace(attributes));
-    replaced += system("java.dll", c"GetFileAttributesExW").map_or(0, |import| i32::from(import.replace(attributes)));
+    replaced += import("java.dll", c"GetFileAttributesExW").map_or(0, |import| i32::from(import.replace(attributes)));
     replaced
 }
 
 /// The address of `GetFileInformationByName`, or 0 before Windows 11 24H2.
-fn faster_question() -> usize {
+fn by_name_address() -> usize {
     let library = unsafe { LoadLibraryExW(wide("api-ms-win-core-file-l2-1-4.dll").as_ptr(), null_mut(), 0) };
-    if library.is_null() { 0 } else { unsafe { GetProcAddress(library, c"GetFileInformationByName".as_ptr()) as usize } }
+    if library.is_null() {
+        0
+    } else {
+        unsafe { GetProcAddress(library, c"GetFileInformationByName".as_ptr()) as usize }
+    }
 }

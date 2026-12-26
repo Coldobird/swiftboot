@@ -16,17 +16,17 @@ abstract class ModelManagerMixin {
     @Inject(method = {"getMissingModel", "getModel(Lnet/minecraft/client/resources/model/ModelResourceLocation;)Lnet/minecraft/client/resources/model/BakedModel;"},
         at = @At("RETURN"), cancellable = true)
     private void swiftboot$emptyUntilLoaded(CallbackInfoReturnable<BakedModel> info) {
-        useEmptyModel(info);
+        swiftboot$useEmptyModel(info);
     }
 
     // Forge overload
     @Inject(method = "getModel(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/resources/model/BakedModel;", at = @At("RETURN"), cancellable = true, remap = false)
     private void swiftboot$emptyUntilLoadedForge(CallbackInfoReturnable<BakedModel> info) {
-        useEmptyModel(info);
+        swiftboot$useEmptyModel(info);
     }
 
     @Unique
-    private static void useEmptyModel(CallbackInfoReturnable<BakedModel> info) {
+    private static void swiftboot$useEmptyModel(CallbackInfoReturnable<BakedModel> info) {
         if (info.getReturnValue() == null && EarlyMenu.isMenuRunning()) {
             info.setReturnValue(EmptyModel.get());
         }

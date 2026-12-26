@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "dev.swiftboot.game.timer.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "swiftboot.refmap.json",
+  "client": [
+    "LoadingScreenMixin",
+    "MenuMixin",
+    "MenuShownMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

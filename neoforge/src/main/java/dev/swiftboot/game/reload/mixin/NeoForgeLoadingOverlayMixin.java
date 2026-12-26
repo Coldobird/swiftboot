@@ -11,10 +11,10 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(NeoForgeLoadingOverlay.class)
 abstract class NeoForgeLoadingOverlayMixin {
     @Unique
-    private static final long ANIMATION_MILLIS = 2000L;
+    private static final long SWIFTBOOT$ANIMATION_MILLIS = 2000L;
 
     @Redirect(method = "render", at = @At(value = "INVOKE", ordinal = 1, target = "Lnet/minecraft/Util;getMillis()J"))
     private long swiftboot$skipFadeOut() {
-        return Util.getMillis() - ANIMATION_MILLIS;
+        return Util.getMillis() - SWIFTBOOT$ANIMATION_MILLIS;
     }
 }

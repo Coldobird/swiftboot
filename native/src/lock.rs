@@ -2,7 +2,10 @@
 use crate::windows::{WaitOnAddress, WakeByAddressSingle, INFINITE};
 use std::hint::spin_loop;
 use std::ptr::from_ref;
-use std::sync::atomic::{AtomicU32, Ordering::{Acquire, Relaxed, Release}};
+use std::sync::atomic::{
+    AtomicU32,
+    Ordering::{Acquire, Relaxed, Release},
+};
 
 const FREE: u32 = 0;
 const HELD: u32 = 1;

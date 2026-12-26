@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.StringJoiner;
 import net.neoforged.jarjar.nio.pathfs.PathPath;
 
+/** Names the files a jar is made of, so caches notice when one changes. */
 final class FileIdentity {
     private final MethodHandle basePaths;
     private final Path temporary = Path.of(System.getProperty("java.io.tmpdir"));

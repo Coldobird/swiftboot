@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Builds Resourceful Lib's block highlights on the loading thread. If a world is loaded they're in use, so wait for it. */
+/** Builds Resourceful Lib's block highlights on the loading thread, unless a world is loaded and still uses them. */
 @Pseudo
 @Mixin(targets = "com.teamresourceful.resourcefullib.client.highlights.HighlightHandler", remap = false)
 abstract class HighlightHandlerMixin {

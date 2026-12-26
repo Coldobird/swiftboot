@@ -13,17 +13,17 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(targets = "com.tacz.guns.client.resource.pojo.model.CubesItem$Deserializer", remap = false)
 abstract class TaczCubesMixin {
     @Unique
-    private static final Gson CUBES = new GsonBuilder().excludeFieldsWithoutExposeAnnotation().create();
+    private static final Gson SWIFTBOOT$CUBES = new GsonBuilder().excludeFieldsWithoutExposeAnnotation().create();
     @Unique
-    private static final Gson FACES = new Gson();
+    private static final Gson SWIFTBOOT$FACES = new Gson();
 
     @Redirect(method = "deserialize*", at = @At(value = "INVOKE", target = "Lcom/google/gson/GsonBuilder;create()Lcom/google/gson/Gson;"))
     private Gson swiftboot$reuseCubes(GsonBuilder settings) {
-        return CUBES;
+        return SWIFTBOOT$CUBES;
     }
 
     @Redirect(method = "deserialize*", at = @At(value = "NEW", target = "()Lcom/google/gson/Gson;"))
     private Gson swiftboot$reuseFaces() {
-        return FACES;
+        return SWIFTBOOT$FACES;
     }
 }

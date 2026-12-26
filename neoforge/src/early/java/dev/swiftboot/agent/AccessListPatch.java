@@ -10,7 +10,7 @@ import org.objectweb.asm.tree.*;
  * For each access transformer file NeoForge copies all previous entries (twice) and collects their classes again.
  * Append to the list instead.
  */
-final class AccessListPatch implements Agent.Patch {
+final class AccessListPatch implements Patch {
     static final String HOOK = "swiftboot.accessTargets";
     private static final String ENTRIES = "accessTransformers";
     private static final String CLASSES = "targetedClassCache";

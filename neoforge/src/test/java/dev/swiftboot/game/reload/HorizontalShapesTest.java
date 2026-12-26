@@ -27,7 +27,7 @@ public final class HorizontalShapesTest {
                 requireSame(expected, actual, parts + " " + direction);
             }
         }
-        System.out.println("HorizontalShapesTest: " + ROUNDS + " random shapes in 6 directions are equal");
+        System.out.println("OK: " + ROUNDS + " random shapes in 6 directions are equal");
     }
 
     private VoxelShape randomBox() {

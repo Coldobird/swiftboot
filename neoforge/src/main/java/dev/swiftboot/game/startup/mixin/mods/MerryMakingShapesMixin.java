@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(targets = "com.mamailes.merrymaking.util.MMHShapes")
 abstract class MerryMakingShapesMixin {
     @Unique
-    private static final RecentShapes swiftboot$recent = new RecentShapes();
+    private static final RecentShapes SWIFTBOOT$RECENT = new RecentShapes();
 
     @WrapMethod(method = "combineShapes")
     private static VoxelShape swiftboot$combineCached(Collection<VoxelShape> shapes, Operation<VoxelShape> combine) {
-        return swiftboot$recent.combine(shapes, () -> combine.call(shapes));
+        return SWIFTBOOT$RECENT.combine(shapes, () -> combine.call(shapes));
     }
 }

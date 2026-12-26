@@ -18,15 +18,13 @@ import net.minecraft.server.packs.resources.PreparableReloadListener;
  * prepare at low priority.
  */
 public final class LowPriorityWorkers {
-    // "below normal" on Windows
-    private static final int LOW_PRIORITY = 3;
     // runs the mods' setup, part of it on the render thread
     private static final String MOD_LOADER = ".client.loading.ClientModLoader";
     private static LowPriorityWorkers current;
 
     private final List<Thread> threads = new CopyOnWriteArrayList<>();
     private final ForkJoinPool workers;
-    private volatile int priority = LOW_PRIORITY;
+    private volatile int priority = EarlyMenu.LOW_PRIORITY;
 
     private LowPriorityWorkers() {
         ClassLoader context = Thread.currentThread().getContextClassLoader();

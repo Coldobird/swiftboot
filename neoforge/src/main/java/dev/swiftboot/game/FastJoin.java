@@ -115,8 +115,12 @@ public final class FastJoin {
         }
     }
 
+    private static int[] emptyBounds() {
+        return new int[] {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+    }
+
     private static int[] union(Cells first, Cells second, Steps xs, Steps ys, Steps zs, BitSet result, int sizeY, int sizeZ) {
-        int[] bounds = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+        int[] bounds = emptyBounds();
         int[] firstRanges = Steps.ranges(zs.first, zs.count, first.sizeZ);
         int[] secondRanges = Steps.ranges(zs.second, zs.count, second.sizeZ);
         for (int x = 0; x < xs.count; x++) {
@@ -148,7 +152,7 @@ public final class FastJoin {
             && xs.isDense() && ys.isDense() && zs.isDense()) {
             return union(first, second, xs, ys, zs, result, sizeY, sizeZ);
         }
-        int[] bounds = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+        int[] bounds = emptyBounds();
         boolean[] firstRow = new boolean[zs.count];
         boolean[] secondRow = new boolean[zs.count];
         for (int i = 0; i < xs.count; i++) {

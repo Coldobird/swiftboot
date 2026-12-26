@@ -1,5 +1,6 @@
 package dev.swiftboot.early;
 
+import dev.swiftboot.agent.Hooks;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -8,12 +9,6 @@ import java.util.function.Consumer;
 
 /** Turns the early menu off if the last launch with it didn't finish loading. */
 final class EarlyMenuSafety {
-    /**
-     * {@code Consumer<Boolean>}, true when loading starts, false once it finished or the player quit. Not set if the early
-     * menu is off.
-     */
-    static final String HOOK = "swiftboot.earlyMenuRisk";
-
     private final Path marker;
     private final InstalledMods mods;
 
@@ -29,7 +24,7 @@ final class EarlyMenuSafety {
                 System.out.println("[Swiftboot] The last launch with the early menu did not finish, so it is off until the mods change");
                 return;
             }
-            System.getProperties().put(HOOK, (Consumer<Boolean>) risky -> updateMarker(risky, installed));
+            System.getProperties().put(Hooks.EARLY_MENU_RISK, (Consumer<Boolean>) risky -> updateMarker(risky, installed));
         } catch (IOException e) {
             System.err.println("[Swiftboot] Early menu disabled: " + e);
         }

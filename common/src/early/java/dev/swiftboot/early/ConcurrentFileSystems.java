@@ -1,5 +1,6 @@
 package dev.swiftboot.early;
 
+import dev.swiftboot.agent.Hooks;
 import java.lang.reflect.Field;
 import java.nio.file.spi.FileSystemProvider;
 import java.util.List;
@@ -27,6 +28,7 @@ final class ConcurrentFileSystems {
                 }
             }
         }
+        System.getProperties().put(Hooks.CONCURRENT_MAPS, true);
     }
 
     private static Field mapField(Class<?> provider) throws NoSuchFieldException {

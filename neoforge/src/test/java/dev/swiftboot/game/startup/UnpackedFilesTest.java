@@ -69,6 +69,6 @@ public final class UnpackedFilesTest {
         } finally {
             deleteFolder(temporary);
         }
-        System.out.println("UnpackedFilesTest: complete, changed, deleted and damaged files");
+        System.out.println("OK: complete, changed, deleted and damaged files");
     }
 }

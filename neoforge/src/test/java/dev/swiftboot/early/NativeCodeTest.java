@@ -122,7 +122,7 @@ public final class NativeCodeTest {
         storm.start();
         storm.awaitMore(500);
         check(NativeCode.install(cache) == NativeCode.isSupported(), "native code didn't load");
-        NativeCode.closeLater();
+        NativeCode.closeInBackground();
         storm.awaitMore(20_000);
         storm.end();
         List<String> after = answers();
@@ -132,8 +132,8 @@ public final class NativeCodeTest {
             }
         }
         check(NativeCode.install(cache) == NativeCode.isSupported(), "native code didn't load");
-        NativeCode.closeLater();
-        System.out.println("Classes load and " + before.size() + " answers about files are the same with native code");
+        NativeCode.closeInBackground();
+        System.out.println("OK: classes load and " + before.size() + " answers about files are the same with native code");
     }
 
     private List<String> answers() {

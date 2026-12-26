@@ -3,6 +3,7 @@ package dev.swiftboot.early;
 import static dev.swiftboot.TestUtil.check;
 import static dev.swiftboot.TestUtil.deleteFolder;
 
+import dev.swiftboot.agent.Hooks;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -38,13 +39,13 @@ public final class EarlyMenuSafetyTest {
         install("a.jar", "newer");
         start(true, End.LOADED, "mod updated");
         start(true, End.LOADED, "after the update");
-        System.out.println("EarlyMenuSafetyTest: 7 starts");
+        System.out.println("OK: early menu stays off after an unfinished start until the mods change");
     }
 
     @SuppressWarnings("unchecked")
     private void start(boolean early, End end, String when) {
         new EarlyMenuSafety(game.resolve(".cache/unfinished.txt"), new InstalledMods(game)).begin();
-        Consumer<Boolean> risk = (Consumer<Boolean>) System.getProperties().remove(EarlyMenuSafety.HOOK);
+        Consumer<Boolean> risk = (Consumer<Boolean>) System.getProperties().remove(Hooks.EARLY_MENU_RISK);
         check(early == (risk != null), when);
         if (risk != null && end != End.BEFORE_THE_MENU) {
             risk.accept(true);

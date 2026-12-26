@@ -66,7 +66,7 @@ public final class MappedZipsTest {
                 throw new AssertionError("still reading after the end");
             }
         }
-        System.out.println(fromNativeCode + " files from " + jars.size() + " mods are the same with native code");
+        System.out.println("OK: " + fromNativeCode + " files from " + jars.size() + " mods are the same with native code");
     }
 
     /** Mods write their own zips again while the game starts. */

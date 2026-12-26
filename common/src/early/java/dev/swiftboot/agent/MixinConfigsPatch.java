@@ -5,7 +5,7 @@ import static org.objectweb.asm.Opcodes.*;
 import org.objectweb.asm.tree.*;
 
 /** Mixin asks every config about every loaded class. Only ask the ones {@link MixinConfigIndex} returns. */
-final class MixinConfigsPatch implements Agent.Patch {
+final class MixinConfigsPatch implements Patch {
     static final String HOOK = "swiftboot.mixinConfigs";
 
     @Override

@@ -20,14 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(MultiPackResourceManager.class)
 abstract class MultiPackResourceManagerMixin {
     @Unique
-    private static final String AFTER_PATH_CHECK =
+    private static final String SWIFTBOOT$AFTER_PATH_CHECK =
         "Lnet/minecraft/server/packs/resources/MultiPackResourceManager;checkTrailingDirectoryPath(Ljava/lang/String;)V";
 
     @Shadow
     @Final
     private Map<String, FallbackResourceManager> namespacedManagers;
 
-    @Inject(method = "listResources", at = @At(value = "INVOKE", target = AFTER_PATH_CHECK, shift = At.Shift.AFTER), cancellable = true)
+    @Inject(method = "listResources", at = @At(value = "INVOKE", target = SWIFTBOOT$AFTER_PATH_CHECK, shift = At.Shift.AFTER), cancellable = true)
     private void swiftboot$listInParallel(
         String path, Predicate<ResourceLocation> filter, CallbackInfoReturnable<Map<ResourceLocation, Resource>> result) {
         if (filter instanceof ThreadSafeFilter) {
@@ -35,7 +35,7 @@ abstract class MultiPackResourceManagerMixin {
         }
     }
 
-    @Inject(method = "listResourceStacks", at = @At(value = "INVOKE", target = AFTER_PATH_CHECK, shift = At.Shift.AFTER), cancellable = true)
+    @Inject(method = "listResourceStacks", at = @At(value = "INVOKE", target = SWIFTBOOT$AFTER_PATH_CHECK, shift = At.Shift.AFTER), cancellable = true)
     private void swiftboot$listStacksInParallel(
         String path, Predicate<ResourceLocation> filter, CallbackInfoReturnable<Map<ResourceLocation, List<Resource>>> result) {
         if (filter instanceof ThreadSafeFilter) {

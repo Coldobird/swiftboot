@@ -67,6 +67,7 @@ dependencies {
 processEarlyResources { from rootProject.file('native/target/release/swiftboot_native.dll') }
 
 processResources {
+    from(rootProject.file('common/icon.png')) { rename { 'swiftboot.png' } }
     inputs.property 'version', project.version
     filesMatching('META-INF/neoforge.mods.toml') { filter(ReplaceTokens, tokens: [VERSION: project.version]) }
 }
@@ -79,6 +80,8 @@ def fullJar = tasks.register('fullJar', Jar) {
     archiveVersion = "${project.version}+neoforge.1.21.1"
     destinationDirectory = layout.buildDirectory.dir('release')
     from sourceSets.early.output
+    // a copy for launchers, they don't look for the name and icon in the nested mod
+    from(tasks.named('processResources')) { include 'META-INF/neoforge.mods.toml', 'swiftboot.png' }
     from(rootProject.files('LICENSE', 'LICENSE.GPL', 'native/THIRD-PARTY.txt')) { into 'META-INF' }
     // same layout as the loader's own Jar-in-Jar
     into('META-INF/jarjar') {

@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = ModelBakery.class, priority = 1500)
 abstract class ModernFixModelsMixin {
     @Unique
-    private static final String DYNAMIC_MAP = "org.embeddedt.modernfix.util.DynamicOverridableMap";
+    private static final String SWIFTBOOT$DYNAMIC_MAP = "org.embeddedt.modernfix.util.DynamicOverridableMap";
     @Shadow
     @Final
     private Map<ModelResourceLocation, UnbakedModel> topLevelModels;
@@ -29,7 +29,7 @@ abstract class ModernFixModelsMixin {
 
     @ModifyReturnValue(method = "getBakedTopLevelModels", at = @At("RETURN"))
     private synchronized Map<ModelResourceLocation, BakedModel> swiftboot$listAllModels(Map<ModelResourceLocation, BakedModel> models) {
-        if (!models.getClass().getName().equals(DYNAMIC_MAP)) {
+        if (!models.getClass().getName().equals(SWIFTBOOT$DYNAMIC_MAP)) {
             return models;
         }
         if (swiftboot$complete == null) {

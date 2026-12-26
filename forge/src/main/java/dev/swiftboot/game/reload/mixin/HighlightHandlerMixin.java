@@ -16,8 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Builds Resourceful Lib's block highlights on the loading thread. If a world is loaded they're in use, so wait for
- * it.
+ * Builds Resourceful Lib's block highlights on the loading thread, unless a world is loaded and still uses them.
  * Method names are the ones in the mod's jar, since it overrides Minecraft methods with different parameter types.
  */
 @Pseudo

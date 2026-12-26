@@ -1,6 +1,6 @@
 package dev.swiftboot.fabric;
 
-import dev.swiftboot.early.FabricNative;
+import dev.swiftboot.early.NativeCode;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.LanguageAdapter;
 import net.fabricmc.loader.api.LanguageAdapterException;
@@ -12,8 +12,9 @@ import net.fabricmc.loader.api.ModContainer;
  */
 public final class EarlyStart implements LanguageAdapter {
     public EarlyStart() {
-        FabricNative.begin(FabricLoader.getInstance().getGameDir().resolve(".cache/swiftboot"));
+        NativeCode.beginEarly(FabricLoader.getInstance().getGameDir().resolve(".cache/swiftboot"));
         ModernFixOptions.apply(FabricLoader.getInstance());
+        TimerSetting.read(FabricLoader.getInstance().getConfigDir().resolve("swiftboot.properties"));
     }
 
     @Override

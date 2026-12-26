@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(targets = "com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.BedrockAnimationRepository")
 abstract class CobblemonAnimationsMixin {
     @Unique
-    private static final String GROUP = "com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.BedrockAnimationGroup";
+    private static final String SWIFTBOOT$GROUP = "com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.BedrockAnimationGroup";
     @Shadow(remap = false)
     @Final
     private static Gson gson;
@@ -46,7 +46,7 @@ abstract class CobblemonAnimationsMixin {
     private Map<ResourceLocation, Resource> swiftboot$parseInParallel(ResourceManager resources, String folder, Predicate<ResourceLocation> filter)
         throws ClassNotFoundException {
         Map<ResourceLocation, Resource> files = resources.listResources(folder, filter);
-        Class<?> group = Class.forName(GROUP, true, getClass().getClassLoader());
+        Class<?> group = Class.forName(SWIFTBOOT$GROUP, true, getClass().getClassLoader());
         swiftboot$groups = new ParallelResults<>(files.values(), file -> {
             try (Reader reader = new InputStreamReader(file.open(), StandardCharsets.UTF_8)) {
                 return gson.fromJson(reader, group);

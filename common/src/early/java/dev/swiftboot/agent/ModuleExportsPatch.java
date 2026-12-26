@@ -5,7 +5,7 @@ import static org.objectweb.asm.Opcodes.*;
 import org.objectweb.asm.tree.*;
 
 /** Uses {@link ExportConflicts} to skip most of the JDK's check for packages a module gets from two others. */
-final class ModuleExportsPatch implements Agent.Patch {
+final class ModuleExportsPatch implements Patch {
     static final String HOOK = "swiftboot.exports";
 
     @Override

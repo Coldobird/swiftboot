@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(targets = "earth.terrarium.adastra.common.blocks.pipes.PipeBlock", remap = false)
 public abstract class AdAstraPipeMixin {
     @Unique
-    private static final PipeShapes swiftboot$SHAPES = new PipeShapes(null);
+    private static final PipeShapes SWIFTBOOT$SHAPES = new PipeShapes(null);
 
     @Shadow
     public static VoxelShape makeShape(BlockState state, double size) {
@@ -27,6 +27,6 @@ public abstract class AdAstraPipeMixin {
             value = "INVOKE",
             target = "Learth/terrarium/adastra/common/blocks/pipes/PipeBlock;makeShape(Lnet/minecraft/world/level/block/state/BlockState;D)Lnet/minecraft/world/phys/shapes/VoxelShape;"))
     private VoxelShape swiftboot$shareShapes(BlockState state, double size) {
-        return swiftboot$SHAPES.get(state, size, () -> makeShape(state, size));
+        return SWIFTBOOT$SHAPES.get(state, size, () -> makeShape(state, size));
     }
 }

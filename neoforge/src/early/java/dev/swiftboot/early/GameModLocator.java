@@ -15,7 +15,7 @@ public final class GameModLocator implements IModFileCandidateLocator {
 
     @Override
     public void findCandidates(ILaunchContext context, IDiscoveryPipeline pipeline) {
-        if (Boolean.getBoolean("swiftboot.disable")) {
+        if (Startup.isDisabled()) {
             return;
         }
         try {

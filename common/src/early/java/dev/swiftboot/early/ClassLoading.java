@@ -48,15 +48,15 @@ final class ClassLoading {
     }
 
     private void beginClient() {
-        NativeCode.closeLater();
-        LaunchHooks.when(BytecodeChecks.MENU_HOOK, NativeCode::closeAtOnce);
-        LaunchHooks.when("swiftboot.failed", NativeCode::closeAtOnce);
+        NativeCode.closeInBackground();
+        LaunchHooks.when(Hooks.MENU_SHOWN, NativeCode::stopBackgroundClosing);
+        LaunchHooks.when(Hooks.FAILED, NativeCode::stopBackgroundClosing);
         try {
             MappedZips mapped = new MappedZips();
             LaunchHooks.optional(Hooks.READ_ENTRY, call -> mapped.read((FileSystem) call[0], call[1]));
             Runnable closeZips = () -> workers.start(mapped::finish);
             LaunchHooks.whenLoaded(closeZips);
-            LaunchHooks.when("swiftboot.failed", closeZips);
+            LaunchHooks.when(Hooks.FAILED, closeZips);
         } catch (ReflectiveOperationException | RuntimeException error) {
             System.err.println("[Swiftboot] Java reads zips itself: " + error);
         }

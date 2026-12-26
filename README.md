@@ -78,12 +78,13 @@ You can remove Swiftboot at any time without affecting your worlds.
 ## Settings
 
 <details>
-<summary>Startup settings for NeoForge and Forge</summary>
+<summary>Startup settings</summary>
 
-Edit `config/swiftboot.properties`.
+On NeoForge and Forge, open the mod list in Minecraft, pick Swiftboot and click **Config**, or edit `config/swiftboot.properties`. On Fabric, edit the file; it only has `showStartTimer`. Changes apply the next time you start Minecraft.
 
 - `skipRepeatedCodeChecks=true` skips Java's mod code verification until the main menu if you've already launched Minecraft once with the same mods. Set it to `false` to verify on every launch.
 - `showMenuEarly=true` shows the main menu while textures and models are still loading. If you join a world right away, that takes 5 to 9 seconds longer. If the game crashes while loading, the menu waits for everything again until you change your mods. Set it to `false` to always wait.
+- `showStartTimer=true` shows how long the start has taken so far on the loading screen, and the total in the main menu for 15 seconds. It's off by default and counts from when Java started.
 
 </details>
 

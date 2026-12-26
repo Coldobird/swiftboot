@@ -8,7 +8,7 @@ import org.objectweb.asm.tree.*;
  * SecureJarHandler holds a global lock while opening a jar, only to protect its map. With a concurrent map several
  * threads can open jars at once.
  */
-final class UnionLockPatch implements Agent.Patch {
+final class UnionLockPatch implements Patch {
     @Override
     public boolean apply(ClassNode node) {
         if (!Hooks.isRegistered(Hooks.CONCURRENT_MAPS)) {

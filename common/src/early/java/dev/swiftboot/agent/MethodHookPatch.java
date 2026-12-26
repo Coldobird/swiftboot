@@ -3,7 +3,7 @@ package dev.swiftboot.agent;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
-record MethodHookPatch(String name, String desc, String startHook, String endHook) implements Agent.Patch {
+record MethodHookPatch(String name, String desc, String startHook, String endHook) implements Patch {
     static MethodHookPatch atStart(String name, String desc, String hook) {
         return new MethodHookPatch(name, desc, hook, null);
     }

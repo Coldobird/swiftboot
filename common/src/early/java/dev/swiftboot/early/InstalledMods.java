@@ -26,7 +26,7 @@ final class InstalledMods {
 
     synchronized String describe() throws IOException {
         if (description == null) {
-            description = look();
+            description = createDescription();
         }
         return description;
     }
@@ -45,7 +45,7 @@ final class InstalledMods {
         return String.join("\n", parts);
     }
 
-    private String look() throws IOException {
+    private String createDescription() throws IOException {
         List<String> parts = new ArrayList<>();
         parts.add(System.getProperty("java.vm.version") + " " + System.getProperty("java.home"));
         parts.add(System.getProperty("java.class.path") + " " + System.getProperty("jdk.module.path"));

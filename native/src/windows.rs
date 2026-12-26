@@ -51,17 +51,26 @@ pub struct FileStat {
     pub long_id: [u8; 16],
 }
 
-
 pub type GetFileInformationByName = unsafe extern "system" fn(*const u16, i32, *mut FileStat, u32) -> i32;
 
 #[link(name = "kernel32")]
 extern "system" {
     pub fn CloseHandle(handle: Handle) -> i32;
     pub fn CopyFileExW(from: *const u16, to: *const u16, progress: Handle, data: Handle, cancel: Handle, flags: u32) -> i32;
-    pub fn CreateFileW(path: *const u16, access: u32, share: u32, security: Handle, how: u32, flags: u32, template: Handle) -> Handle;
+    pub fn CreateFileW(path: *const u16, access: u32, share: u32, security: Handle, disposition: u32, flags: u32, template: Handle) -> Handle;
     pub fn CreateHardLinkW(link: *const u16, file: *const u16, security: Handle) -> i32;
-    pub fn CreateProcessW(application: *const u16, command: *mut u16, security: Handle, thread: Handle, inherit: i32, flags: u32,
-                          environment: Handle, folder: *const u16, start: Handle, result: Handle) -> i32;
+    pub fn CreateProcessW(
+        application: *const u16,
+        command: *mut u16,
+        security: Handle,
+        thread: Handle,
+        inherit: i32,
+        flags: u32,
+        environment: Handle,
+        folder: *const u16,
+        start: Handle,
+        result: Handle,
+    ) -> i32;
     pub fn DeleteFileW(path: *const u16) -> i32;
     pub fn FindFirstFileW(path: *const u16, found: Handle) -> Handle;
     pub fn GetFileAttributesW(path: *const u16) -> u32;
@@ -98,7 +107,7 @@ extern "system" {
     pub fn WakeByAddressSingle(address: *const c_void);
 }
 
-/// Text as Windows expects it, with a zero at the end.
+/// Null-terminated UTF-16
 pub fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain([0]).collect()
 }

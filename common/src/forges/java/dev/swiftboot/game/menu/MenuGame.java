@@ -12,6 +12,9 @@ public interface MenuGame {
 
     void swiftboot$runFrame();
 
+    /** Cleans up after an error in the middle of a frame. */
+    void swiftboot$dropFrame();
+
     /** A second request made while the first was hidden waits for the same reload. */
     static CompletableFuture<Void> restoreReload(CompletableFuture<Void> requested, CompletableFuture<Void> later) {
         if (later == null) {
@@ -28,7 +31,4 @@ public interface MenuGame {
         }
         return later;
     }
-
-    /** Cleans up after an error in the middle of a frame. */
-    void swiftboot$dropFrame();
 }

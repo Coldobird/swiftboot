@@ -51,7 +51,7 @@ public final class EarlyDownloadsTest {
         } finally {
             test.server.stop(0);
         }
-        System.out.println("EarlyDownloadsTest: answers, errors and other addresses");
+        System.out.println("OK: answers, errors and other addresses");
     }
 
     private void sameAnswersSooner() throws Exception {

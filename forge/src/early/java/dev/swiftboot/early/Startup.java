@@ -1,6 +1,5 @@
 package dev.swiftboot.early;
 
-import dev.swiftboot.agent.Agent;
 import dev.swiftboot.agent.Hooks;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -47,6 +46,10 @@ final class Startup {
 
     private void start() {
         Settings settings = new Settings(game.resolve("config/swiftboot.properties"));
+        settings.openToGame();
+        if (settings.showsTimer()) {
+            WindowTimer.show();
+        }
         InstalledMods installed = new InstalledMods(game);
         if (settings.skipsRepeatedCodeChecks()) {
             new BytecodeChecks(cache.resolve("checked-mods.txt"), installed).begin();
@@ -56,7 +59,7 @@ final class Startup {
         }
         new ClassLoading(cache, installed, workers).begin();
         Hooks.register(Hooks.OPEN_ZIP, ThrowingFunction.unchecked(zips::open));
-        Hooks.register(Agent.MAY_BE_FABRIC, FabricJars::mayBeFabric);
+        Hooks.register(Hooks.MAY_BE_FABRIC, FabricJars::mayBeFabric);
         LaunchHooks.optional(Hooks.LOAD_SCAN, scans::load);
         LaunchHooks.optional(Hooks.STORE_SCAN, scans::store);
         LaunchHooks.optional(Hooks.SCAN_FINISHED, this::scanFinished);
@@ -67,20 +70,19 @@ final class Startup {
         }
         try {
             PackageNames packages = new PackageNames();
-            LaunchHooks.optional(Agent.PACKAGES, packages::of);
-            LaunchHooks.optional("swiftboot.folderOf", packages::folderOf);
+            LaunchHooks.optional(Hooks.PACKAGES, packages::of);
+            LaunchHooks.optional(Hooks.FOLDER_OF, packages::folderOf);
         } catch (ReflectiveOperationException | RuntimeException error) {
             System.err.println("[Swiftboot] Could not set up fast package listing: " + error);
         }
         try {
-            System.getProperties().put(Agent.MAY_EXIST, (Predicate<Path>) new ExistsCheck()::mayExist);
+            System.getProperties().put(Hooks.MAY_EXIST, (Predicate<Path>) new ExistsCheck()::mayExist);
         } catch (ReflectiveOperationException | RuntimeException error) {
             System.err.println("[Swiftboot] Could not set up fast file checks: " + error);
         }
         scans.prepare(workers);
         try {
             ConcurrentFileSystems.enable();
-            System.getProperties().put(Hooks.CONCURRENT_MAPS, true);
         } catch (Throwable error) {
             System.err.println("[Swiftboot] Could not enable parallel jar opening: " + error);
         }

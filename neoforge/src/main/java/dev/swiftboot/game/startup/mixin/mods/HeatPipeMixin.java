@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(targets = "net.multyfora.sta.reactor.ReactorHeatPipeBlock", remap = false)
 public abstract class HeatPipeMixin {
     @Unique
-    private static final PipeShapes swiftboot$SHAPES = new PipeShapes("PORT");
+    private static final PipeShapes SWIFTBOOT$SHAPES = new PipeShapes("PORT");
 
     @Shadow
     private static VoxelShape makeShape(BlockState state) {
@@ -27,6 +27,6 @@ public abstract class HeatPipeMixin {
             value = "INVOKE",
             target = "Lnet/multyfora/sta/reactor/ReactorHeatPipeBlock;makeShape(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/phys/shapes/VoxelShape;"))
     private VoxelShape swiftboot$shareShapes(BlockState state) {
-        return swiftboot$SHAPES.get(state, 0.0, () -> makeShape(state));
+        return SWIFTBOOT$SHAPES.get(state, 0.0, () -> makeShape(state));
     }
 }

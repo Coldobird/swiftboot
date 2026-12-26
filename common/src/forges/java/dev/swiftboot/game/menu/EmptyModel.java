@@ -10,6 +10,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.SimpleBakedModel;
 import net.minecraft.core.Direction;
 
+/** An invisible model for the menu while the real ones are still loading. */
 public final class EmptyModel {
     private static final BakedModel MODEL = create();
 
