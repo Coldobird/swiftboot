@@ -82,9 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          neoforge=$(tr -d '[:space:]' < neoforge/VERSION)
-          others=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')
-          tag="$neoforge-$others"
+          tag=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')
           if [ -n "$(gh release list --limit 1000 --json tagName --jq ".[] | select(.tagName == \"$tag\") | .tagName")" ]; then
             echo "$tag is already released"
             exit 0
@@ -98,4 +96,4 @@ jobs:
           [ ${#assets[@]} -eq 3 ] || { echo "Expected three files"; exit 1; }
           git log -1 --format=%B > notes.md
           gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" --notes-file notes.md \
-            --title "Swiftboot $neoforge for NeoForge, $others for Forge and Fabric"
+            --title "Swiftboot $tag"
