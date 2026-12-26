@@ -19,12 +19,8 @@ final class LaunchHooks {
     }
 
     static void whenLoaded(Runnable next) {
-        when(BytecodeChecks.LOADED_HOOK, next);
-    }
-
-    static void when(String hook, Runnable next) {
-        Object other = System.getProperties().get(hook);
-        System.getProperties().put(hook, (Runnable) () -> {
+        Object other = System.getProperties().get(BytecodeChecks.LOADED_HOOK);
+        System.getProperties().put(BytecodeChecks.LOADED_HOOK, (Runnable) () -> {
             if (other != null) {
                 ((Runnable) other).run();
             }

@@ -14,7 +14,6 @@ public final class StartProgress {
 
     public static void failed() {
         failed = true;
-        runHook("swiftboot.failed");
     }
 
     /** For work that would only slow down loading. */
@@ -46,13 +45,9 @@ public final class StartProgress {
         }
     }
 
+    /** Only if resources loaded and the loader isn't showing its error screen. */
     static void loaded() {
-        if (failed) {
-            return;
-        }
-        if (InstalledMods.hasErrors()) {
-            failed();
-        } else {
+        if (!failed && !InstalledMods.hasErrors()) {
             runHook("swiftboot.loaded");
         }
     }

@@ -4,11 +4,11 @@
 
 # Swiftboot
 
-**Open large Minecraft modpacks in a minute or less.**
+**Open large Minecraft modpacks in 70 seconds or less.**
 
 [Download](../../releases/latest)
 
-<img src="docs/startup.png" width="900" alt="Seconds to the main menu in 11 modpacks: without Swiftboot, on the first launch with it and on later launches">
+<img src="docs/startup.png" width="900" alt="Seconds to the main menu in 11 modpacks, without and with Swiftboot">
 
 </div>
 
@@ -24,9 +24,9 @@ You'll get the full speedup on your second launch. If you change your mods or up
 
 ## Faster startup
 
-All 11 modpacks reached the main menu faster. On average, the first launch with Swiftboot took **42% less time**, and later launches took **56% less time**.
+All 11 modpacks reached the main menu faster. On average, startup took **46% less time**.
 
-Here's where the 154 seconds it takes to launch All the Mods 10 go and how Swiftboot brings that down to 51 seconds from the second launch on.
+Here's where the 154 seconds it takes to launch All the Mods 10 go and how Swiftboot brings that down to 70 seconds.
 
 <div align="center">
 
@@ -34,9 +34,9 @@ Here's where the 154 seconds it takes to launch All the Mods 10 go and how Swift
 
 </div>
 
-- **Finding the mods (62 to 22 seconds).** The mod loader opens every jar, scans its code and works out which mods need each other. Swiftboot opens jars on several CPU cores at once and saves the scan results. Next time, only new or changed mods need scanning. On Windows, a DLL written in Rust makes Java's file checks faster.
-- **Loading the mods (52 to 18 seconds).** Java loads and checks tens of thousands of classes. Swiftboot remembers which ones the last launch used and loads them ahead of time on idle CPU cores. It skips the mod loader's processing for classes no mod changes and skips checks that the code has already passed. The Windows DLL unpacks mod files faster and lets CPU cores load classes without waiting for each other.
-- **Models and textures (40 to 11 seconds).** Swiftboot reads models on several CPU cores at once, combines block shapes faster and reuses shaders it has already prepared. Background tasks from other mods wait until Minecraft finishes the work it needs to do first. On NeoForge and Forge, the main menu shows before this work is done. All the Mods 10 finishes the rest behind the menu in about 4 seconds.
+- **Finding the mods (62 to 26 seconds).** The mod loader opens every jar, scans its code and works out which mods need each other. Swiftboot opens jars on several CPU cores at once and saves the scan results. Next time, only new or changed mods need scanning.
+- **Loading the mods (52 to 29 seconds).** Java loads and checks tens of thousands of classes. Swiftboot remembers which ones the last launch used and loads them ahead of time on idle CPU cores. It skips the mod loader's processing for classes no mod changes and skips checks that the code has already passed.
+- **Models and textures (40 to 15 seconds).** Swiftboot reads models on several CPU cores at once, combines block shapes faster and reuses shaders it has already prepared. Background tasks from other mods wait until Minecraft finishes the work it needs to do first.
 
 ## Faster resource reloads
 
@@ -51,11 +51,9 @@ Reloading resources with F3+T takes about half the time in Better MC 4 and All O
 <details>
 <summary>How I measured startup and resource reload times</summary>
 
-I tested on Windows with a Ryzen 5 3600X. For each pack, I timed the first launch with Swiftboot and one later launch, and compared them to earlier runs without it.
+I tested on Windows with a Ryzen 5 3600X. For most packs, I timed one launch with Swiftboot and compared it to earlier runs without it.
 
-The times end when the main menu shows. In the NeoForge and Forge packs, models and textures kept loading behind the menu for another 3 to 11 seconds.
-
-These times include the Windows DLL. On other systems, Swiftboot runs without it and saves less time.
+I measured this before Swiftboot could show the main menu early, so NeoForge and Forge packs now get there sooner.
 
 I used ModernFix for both runs, except in Cobblemon Official, where I added ModernFix and Swiftboot together. Smaller packs gain less.
 
@@ -69,9 +67,7 @@ Swiftboot enables dynamic resources in ModernFix unless you've already set the o
 
 You can remove Swiftboot at any time without affecting your worlds.
 
-**Linux.** Swiftboot should work on Linux without the DLL, but I haven't tested it there yet.
-
-**Windows DLL.** On 64-bit Windows with an Intel or AMD processor, Swiftboot unpacks a small DLL into `.cache/swiftboot` in your game folder. It's written in [Rust](native) and speeds up how Java reads files. It uses code from [these projects](native/THIRD-PARTY.txt).
+**Linux.** Swiftboot should work on Linux, but I haven't tested it there yet.
 
 **Internet access.** If you use Xaero's maps, Swiftboot downloads their version and supporter lists from `data.chocolateminecraft.com` earlier than usual. It skips this if you've disabled internet access in Xaero's settings. Swiftboot makes no other internet requests.
 
@@ -105,7 +101,7 @@ To launch once without Swiftboot, add `-Dswiftboot.disable=true`.
 <details>
 <summary>Build Swiftboot from source</summary>
 
-Run `./gradlew build` with JDK 21, plus JDK 17 for Forge. For the Windows DLL, build [native](native/README.md) first.
+Run `./gradlew build` with JDK 21, plus JDK 17 for Forge.
 
 The jars are in `neoforge/build/release`, `fabric/build/release` and `forge/build/release`.
 

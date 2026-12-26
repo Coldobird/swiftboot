@@ -6,14 +6,11 @@ base { archivesName = 'swiftboot' }
 def common = rootProject.file('common/src')
 def sharedTests = objects.sourceDirectorySet('sharedTests', 'tests shared by all loaders').srcDir("$common/test/java")
 sharedTests.exclude '**/early/**'
-def nativeLoader = objects.sourceDirectorySet('nativeLoader', 'loads the Rust part').srcDir("$common/early/java")
-nativeLoader.include '**/NativeCode.java', '**/Checksum.java', '**/AtomicFiles.java'
 
 sourceSets {
     // interfaces of other mods, compile only
     stubs
     main {
-        java.source nativeLoader
         java.srcDir "$common/main/java"
         resources.srcDir "$common/main/resources"
         compileClasspath += stubs.output
@@ -43,15 +40,13 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 remapJar { destinationDirectory = layout.buildDirectory.dir('release') }
 
 processResources {
-    // Rust part for Windows, see native/README.md
-    from rootProject.file('native/target/release/swiftboot_native.dll')
     def values = [version: project.version]
     inputs.properties values
     filesMatching('fabric.mod.json') { expand values }
 }
 
 jar {
-    from(rootProject.files('LICENSE', 'LICENSE.GPL', 'native/THIRD-PARTY.txt')) { into 'META-INF' }
+    from(rootProject.files('LICENSE', 'LICENSE.GPL')) { into 'META-INF' }
 }
 
 // tests are plain main classes

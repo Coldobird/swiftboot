@@ -4,7 +4,6 @@ build/
 logs/
 run/
 *.class
-/native/target/
 
 # Local only
 /swiftboot-launch/
