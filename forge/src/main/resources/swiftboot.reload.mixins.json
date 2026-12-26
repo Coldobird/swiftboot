@@ -1,0 +1,26 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "dev.swiftboot.game.reload.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "swiftboot.refmap.json",
+  "client": [
+    "AlexsMobsModelsMixin",
+    "CableTiersModelsMixin",
+    "ContinuityModelsMixin",
+    "EmulatedModelRegistryMixin",
+    "FilePackResourcesMixin",
+    "HighlightHandlerMixin",
+    "LoadingFramesMixin",
+    "LoadingOverlayMixin",
+    "ModelBakeEventHelperMixin",
+    "ModelPreparationMixin",
+    "PuzzlesLibModelsMixin",
+    "RefinedStorageModelsMixin",
+    "RefinedStorageOverridesMixin",
+    "SimpleReloadInstanceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

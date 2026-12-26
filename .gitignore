@@ -1,0 +1,10 @@
+# Build output
+build/
+.gradle/
+logs/
+run/
+*.class
+/native/target/
+
+# Local only
+/swiftboot-launch/

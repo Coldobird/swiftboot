@@ -1,0 +1,10 @@
+{
+  "jars": [
+    {
+      "identifier": { "group": "dev.swiftboot", "artifact": "swiftboot-game" },
+      "version": { "range": "[@VERSION@,)", "artifactVersion": "@VERSION@" },
+      "path": "META-INF/jarjar/swiftboot-game.jar",
+      "isObfuscated": @OBFUSCATED@
+    }
+  ]
+}

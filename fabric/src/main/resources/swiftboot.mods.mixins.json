@@ -1,0 +1,21 @@
+{
+  "required": false,
+  "package": "dev.swiftboot.game.mods",
+  "plugin": "dev.swiftboot.fabric.ModPatches",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "JanksonMixin",
+    "BiomesWeveGoneConfigMixin",
+    "JourneyMapThemesMixin",
+    "MoonlightColorsMixin",
+    "MoonlightModelTextMixin",
+    "XaeroRequestsMixin",
+    "XaeroSettingsMixin"
+  ],
+  "client": [
+    "CobblemonAnimationsMixin",
+    "ModernFixModelsMixin",
+    "MoreCullingShapesMixin"
+  ],
+  "injectors": { "defaultRequire": 0 }
+}

@@ -1,0 +1,26 @@
+{
+  "required": false,
+  "package": "dev.swiftboot.game.startup.mixin",
+  "plugin": "dev.swiftboot.game.startup.StartupMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BlockCallbacksMixin",
+    "IdMapperAccessor",
+    "StateDefinitionMixin",
+    "WallBlockMixin",
+    "mods.AdAstraPipeMixin",
+    "mods.AdAstraStationsMixin",
+    "mods.DecocraftBlocksMixin",
+    "mods.DecocraftMixin",
+    "mods.HeatPipeMixin",
+    "mods.MerryMakingShapesMixin",
+    "mods.YuushyaLoaderMixin",
+    "mods.YuushyaShapesMixin"
+  ],
+  "client": [
+    "LibraryMixin",
+    "MainMixin",
+    "mods.MoreCullingShapesMixin"
+  ],
+  "injectors": { "defaultRequire": 0 }
+}

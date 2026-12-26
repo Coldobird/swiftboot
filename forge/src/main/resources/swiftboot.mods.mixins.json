@@ -1,0 +1,23 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "dev.swiftboot.game.mods",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "swiftboot.refmap.json",
+  "mixins": [
+    "EveryCompatBatchesMixin",
+    "JanksonMixin",
+    "BiomesWeveGoneConfigMixin",
+    "JourneyMapThemesMixin",
+    "ModernFixFolderMixin",
+    "MoonlightColorsMixin",
+    "MoonlightModelTextMixin",
+    "TaczCubesMixin",
+    "TaczGunPackMixin",
+    "XaeroRequestsMixin",
+    "XaeroSettingsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

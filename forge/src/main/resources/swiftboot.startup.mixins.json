@@ -1,0 +1,18 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "dev.swiftboot.game.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "swiftboot.refmap.json",
+  "mixins": [
+    "ArrayVoxelShapeInvoker",
+    "CubeVoxelShapeInvoker",
+    "ObjectHolderRegistryMixin",
+    "ShapesMixin",
+    "StateDefinitionMixin",
+    "VoxelShapeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

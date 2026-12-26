@@ -1,0 +1,10 @@
+{
+  "required": false,
+  "package": "dev.swiftboot.fabric.mixin",
+  "plugin": "dev.swiftboot.fabric.ModPatches",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HighlightHandlerMixin"
+  ],
+  "injectors": { "defaultRequire": 0 }
+}

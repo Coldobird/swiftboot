@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "swiftboot",
+  "version": "${version}",
+  "name": "Swiftboot",
+  "description": "Makes large modpacks start and reload faster.",
+  "license": "LGPL-3.0-only",
+  "environment": "*",
+  "languageAdapters": {
+    "swiftboot": "dev.swiftboot.fabric.EarlyStart"
+  },
+  "entrypoints": {
+    "preLaunch": ["dev.swiftboot.fabric.JavaScriptWarmup"]
+  },
+  "mixins": [
+    "swiftboot.mixins.json",
+    "swiftboot.mods.mixins.json",
+    "swiftboot.fabric.mixins.json",
+    "swiftboot.reload.mixins.json",
+    "swiftboot.shaders.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "java": ">=21",
+    "minecraft": "1.21.1"
+  },
+  "suggests": {
+    "modernfix": "*"
+  }
+}

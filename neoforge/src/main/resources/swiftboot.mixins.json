@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "dev.swiftboot.game.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ArrayVoxelShapeInvoker",
+    "BitSetDiscreteVoxelShapeMixin",
+    "BlockBehaviourInvoker",
+    "BlockStateBaseAccessor",
+    "BrineloggingMixin",
+    "CubeVoxelShapeInvoker",
+    "ShapesMixin",
+    "VoxelShapeMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

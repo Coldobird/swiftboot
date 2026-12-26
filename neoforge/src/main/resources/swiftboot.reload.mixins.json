@@ -1,0 +1,31 @@
+{
+  "required": false,
+  "package": "dev.swiftboot.game.reload.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AlexsMobsModelsMixin",
+    "BackpackShapeHelperMixin",
+    "BackpackShapeProviderMixin",
+    "BlockModelShaperMixin",
+    "EmulatedModelRegistryMixin",
+    "FilePackResourcesMixin",
+    "FileToIdConverterMixin",
+    "HighlightHandlerMixin",
+    "LoadingFramesMixin",
+    "LoadingOverlayMixin",
+    "MekanismModelsMixin",
+    "ModelBakeEventHelperMixin",
+    "ModelBakeryMixin",
+    "ModelManagerMixin",
+    "ModelPreparationMixin",
+    "MoonlightModelsMixin",
+    "MultiPackResourceManagerMixin",
+    "NeoForgeLoadingOverlayMixin",
+    "PathPackResourcesMixin",
+    "PuzzlesLibModelsMixin",
+    "SimpleReloadInstanceMixin",
+    "SnowRealMagicMixin",
+    "SpriteLoaderMixin"
+  ],
+  "injectors": { "defaultRequire": 0 }
+}

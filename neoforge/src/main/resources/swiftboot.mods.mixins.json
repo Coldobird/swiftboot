@@ -1,0 +1,29 @@
+{
+  "required": false,
+  "package": "dev.swiftboot.game.mods",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BiomesWeveGoneConfigMixin",
+    "IntegratedScriptingMixin",
+    "JourneyMapThemesMixin",
+    "KonkreteConfigMixin",
+    "KubeJsFilesMixin",
+    "KubeJsTexturesMixin",
+    "MoonlightColorsMixin",
+    "MoonlightModelTextMixin",
+    "TaczCubesMixin",
+    "XaeroRequestsMixin",
+    "XaeroSettingsMixin"
+  ],
+  "client": [
+    "AthenaModelsMixin",
+    "CollapsibleGroupsFilesMixin",
+    "DrippyFontsMixin",
+    "MinecraftFonts",
+    "OracleIndexMixin",
+    "WeepingAngelsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

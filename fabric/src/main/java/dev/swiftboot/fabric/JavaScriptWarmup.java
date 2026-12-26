@@ -1,0 +1,34 @@
+package dev.swiftboot.fabric;
+
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
+
+/** Cobblemon blocks on its JavaScript battle engine later. Running any script loads the same interpreter. */
+public final class JavaScriptWarmup implements PreLaunchEntrypoint {
+    @Override
+    public void onPreLaunch() {
+        if (!FabricLoader.getInstance().isModLoaded("cobblemon")) {
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            try {
+                runScript();
+            } catch (Exception | LinkageError e) {
+                System.err.println("[Swiftboot] Could not start JavaScript early: " + e);
+            }
+        }, "Swiftboot JavaScript");
+        thread.setDaemon(true);
+        thread.setContextClassLoader(JavaScriptWarmup.class.getClassLoader());
+        thread.start();
+    }
+
+    private static void runScript() throws Exception {
+        Class<?> type = Class.forName("org.graalvm.polyglot.Context");
+        Class<?> builderType = Class.forName("org.graalvm.polyglot.Context$Builder");
+        Object builder = type.getMethod("newBuilder", String[].class).invoke(null, (Object) new String[] {"js"});
+        builderType.getMethod("option", String.class, String.class).invoke(builder, "engine.WarnInterpreterOnly", "false");
+        try (AutoCloseable context = (AutoCloseable) builderType.getMethod("build").invoke(builder)) {
+            type.getMethod("eval", String.class, CharSequence.class).invoke(context, "js", "(function(){return [1].map(String).join('')})()");
+        }
+    }
+}

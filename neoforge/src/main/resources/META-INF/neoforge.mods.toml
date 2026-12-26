@@ -1,0 +1,34 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0-only"
+
+[[mods]]
+modId = "swiftboot"
+version = "@VERSION@"
+displayName = "Swiftboot"
+description = "Makes large modpacks start and reload faster."
+
+[[mixins]]
+config = "swiftboot.mixins.json"
+
+[[mixins]]
+config = "swiftboot.menu.mixins.json"
+
+[[mixins]]
+config = "swiftboot.startup.mixins.json"
+
+[[mixins]]
+config = "swiftboot.reload.mixins.json"
+
+[[mixins]]
+config = "swiftboot.mods.mixins.json"
+
+[[mixins]]
+config = "swiftboot.shaders.mixins.json"
+
+[[dependencies.swiftboot]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"

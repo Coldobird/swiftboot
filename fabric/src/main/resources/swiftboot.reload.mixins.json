@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "package": "dev.swiftboot.game.reload.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "FilePackResourcesMixin"
+  ],
+  "injectors": { "defaultRequire": 0 }
+}

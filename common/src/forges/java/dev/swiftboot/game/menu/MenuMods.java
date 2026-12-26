@@ -1,0 +1,32 @@
+package dev.swiftboot.game.menu;
+
+import dev.swiftboot.game.InstalledMods;
+import java.util.HashSet;
+import java.util.Set;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
+
+/** Mods with their own menu can need the resources they load themselves. */
+final class MenuMods {
+    // Other mods build their screens with owo. Connector Extras creates all of them once when the menu opens, and owo
+    // shows an error over the menu if their layouts are missing.
+    private static final String SCREEN_LIBRARY = "owo";
+
+    private final Set<String> withTitleScreen = InstalledMods.modulesWithTitleScreen();
+    private final Set<Module> deferred = new HashSet<>();
+
+    boolean isNeeded(PreparableReloadListener listener) {
+        String mod = listener.getClass().getModule().getName();
+        return withTitleScreen.contains(mod) || SCREEN_LIBRARY.equals(mod);
+    }
+
+    void addDeferred(PreparableReloadListener listener) {
+        deferred.add(listener.getClass().getModule());
+    }
+
+    /** True if the mod of this screen has resources that aren't loaded yet. */
+    boolean isLoading(Screen screen) {
+        Module module = screen.getClass().getModule();
+        return module != Screen.class.getModule() && deferred.contains(module);
+    }
+}
