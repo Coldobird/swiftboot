@@ -1,6 +1,7 @@
 {
   "required": false,
   "package": "dev.swiftboot.game.shaders.mixin",
+  "plugin": "dev.swiftboot.game.InstalledTargets",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "GlslCollectingListenerMixin",

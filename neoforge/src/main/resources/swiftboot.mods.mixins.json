@@ -1,6 +1,7 @@
 {
   "required": false,
   "package": "dev.swiftboot.game.mods",
+  "plugin": "dev.swiftboot.game.InstalledTargets",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BiomesWeveGoneConfigMixin",

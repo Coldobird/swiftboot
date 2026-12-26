@@ -2,7 +2,7 @@ import org.apache.tools.ant.filters.ReplaceTokens
 
 plugins { id 'net.neoforged.moddev' version '2.0.151' }
 
-version = file('VERSION').text.trim()
+version = mod_version
 base { archivesName = 'swiftboot' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 tasks.withType(JavaCompile).configureEach {
