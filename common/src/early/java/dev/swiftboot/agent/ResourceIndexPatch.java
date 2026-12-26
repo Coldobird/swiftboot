@@ -3,7 +3,7 @@ package dev.swiftboot.agent;
 import org.objectweb.asm.tree.*;
 
 /** SecureJarHandler asks every mod for each resource. Only ask the ones that have the folder. */
-final class ResourceIndexPatch implements Agent.Patch {
+final class ResourceIndexPatch implements Patch {
     @Override
     public boolean apply(ClassNode node) {
         MethodNode method = HookCode.method(node, "findResourceList", "(Ljava/lang/String;)Ljava/util/List;");

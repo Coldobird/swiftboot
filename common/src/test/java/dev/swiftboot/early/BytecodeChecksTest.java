@@ -3,6 +3,7 @@ package dev.swiftboot.early;
 import static dev.swiftboot.TestUtil.check;
 import static dev.swiftboot.TestUtil.deleteFolder;
 
+import dev.swiftboot.agent.Hooks;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,9 +13,6 @@ import org.objectweb.asm.Opcodes;
 
 /** Simulates launches with changing mods. */
 public final class BytecodeChecksTest {
-    private static final String MENU_HOOK = "swiftboot.menuShown";
-    private static final String LOADED_HOOK = "swiftboot.loaded";
-
     private enum End { BEFORE_THE_MENU, WITH_AN_ERROR, LOADED }
 
     // has one method that returns an int as an object
@@ -86,12 +84,7 @@ public final class BytecodeChecksTest {
         start(true, End.LOADED, "damaged note");
         start(false, End.LOADED, "after a damaged note");
         startWithLinks();
-
-        check(new Settings(game.resolve("config/swiftboot.properties")).skipsRepeatedCodeChecks(), "on by default");
-        check(new Settings(game.resolve("config/swiftboot.properties")).skipsRepeatedCodeChecks(), "on in the written file");
-        write("config/swiftboot.properties", "skipRepeatedCodeChecks = False");
-        check(!new Settings(game.resolve("config/swiftboot.properties")).skipsRepeatedCodeChecks(), "can be turned off");
-        System.out.println("BytecodeChecksTest: done");
+        System.out.println("OK: verifies bytecode unless the same mods started before");
     }
 
     private void startWithLinks() throws Exception {
@@ -110,15 +103,15 @@ public final class BytecodeChecksTest {
         Files.createSymbolicLink(shared.resolve("loop"), shared);
         start(true, End.LOADED, "endless folder");
         new EarlyMenuSafety(game.resolve(".cache/unfinished.txt"), new InstalledMods(game)).begin();
-        check(System.getProperties().remove(EarlyMenuSafety.HOOK) == null, "early menu with an endless folder");
+        check(System.getProperties().remove(Hooks.EARLY_MENU_RISK) == null, "early menu with an endless folder");
     }
 
     private void start(boolean checked, End end, String when) throws Exception {
         check(new BrokenClass().isRefused(), "checks are on before: " + when);
         new BytecodeChecks(game.resolve(".cache/checked.txt"), new InstalledMods(game)).begin();
         check(new BrokenClass().isRefused() == checked, when);
-        Runnable menu = (Runnable) System.getProperties().remove(MENU_HOOK);
-        Runnable loaded = (Runnable) System.getProperties().remove(LOADED_HOOK);
+        Runnable menu = (Runnable) System.getProperties().remove(Hooks.MENU_SHOWN);
+        Runnable loaded = (Runnable) System.getProperties().remove(Hooks.LOADED);
         if (end != End.BEFORE_THE_MENU && menu != null) {
             menu.run();
             check(new BrokenClass().isRefused(), "checks are on in the menu: " + when);

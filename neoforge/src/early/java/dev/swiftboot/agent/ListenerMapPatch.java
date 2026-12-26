@@ -18,7 +18,7 @@ import org.objectweb.asm.tree.VarInsnNode;
  * The event bus copies its whole listener map for every method a mod registers, just for a lock-free lookup. Look in
  * the synchronized main map while registering instead. Other readers still use the copy.
  */
-final class ListenerMapPatch implements Agent.Patch {
+final class ListenerMapPatch implements Patch {
     private static final String TARGET = "net/neoforged/bus/LockHelper";
     private static final String MAIN_MAP = "backingMap";
     private static final String MAP = "java/util/Map";

@@ -63,6 +63,10 @@ final class Startup {
 
     private void start() {
         Settings settings = new Settings(FMLPaths.CONFIGDIR.get().resolve("swiftboot.properties"));
+        settings.openToGame();
+        if (settings.showsTimer()) {
+            WindowTimer.show();
+        }
         InstalledMods installed = new InstalledMods(FMLPaths.GAMEDIR.get().toAbsolutePath().normalize());
         if (settings.skipsRepeatedCodeChecks()) {
             new BytecodeChecks(cache.resolve("checked-mods.txt"), installed).begin();
@@ -128,7 +132,6 @@ final class Startup {
     private void installPatches() {
         try {
             ConcurrentFileSystems.enable();
-            System.getProperties().put(Hooks.CONCURRENT_MAPS, true);
         } catch (Throwable error) {
             System.err.println("[Swiftboot] Could not enable parallel jar opening: " + error);
         }

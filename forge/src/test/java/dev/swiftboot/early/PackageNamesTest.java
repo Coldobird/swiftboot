@@ -37,7 +37,7 @@ public final class PackageNamesTest {
         } finally {
             deleteFolder(folder);
         }
-        System.out.println("PackageNamesTest: " + test.compared + " mods");
+        System.out.println("OK: same packages in " + test.compared + " mods");
     }
 
     private void compareFolder(Path folder) throws Throwable {

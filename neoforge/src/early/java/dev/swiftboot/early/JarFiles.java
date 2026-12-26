@@ -25,6 +25,7 @@ final class JarFiles implements BiFunction<Path, String, List<String>> {
     /** {@code (folder, subfolder) -> files below it}, null if the caller has to walk the folder */
     static final String HOOK = "swiftboot.jarFiles";
     private static final byte[][] NOT_A_JAR = {};
+    private static final byte[] CLASS_SUFFIX = ".class".getBytes(StandardCharsets.US_ASCII);
     private static final String META_INF = "META-INF";
 
     private final VarHandle basePaths;
@@ -113,8 +114,8 @@ final class JarFiles implements BiFunction<Path, String, List<String>> {
         byte[] previous = null;
         for (Object node : ((Map<?, ?>) nodes.get(zip)).keySet()) {
             byte[] file = (byte[]) name.get(node);
-            int end = file.length - 6;
-            if ((boolean) folder.get(node) || end < 1 || file[end] != '.' || !new String(file, end, 6, StandardCharsets.ISO_8859_1).equals(".class")) {
+            int end = file.length - CLASS_SUFFIX.length;
+            if ((boolean) folder.get(node) || end < 1 || !Arrays.equals(file, end, file.length, CLASS_SUFFIX, 0, CLASS_SUFFIX.length)) {
                 continue;
             }
             int slash = end;

@@ -48,7 +48,7 @@ public final class LazyModelLocationsTest {
         Set<ModelResourceLocation> logs = new LinkedHashSet<>(eager);
         logs.removeIf(location -> !location.id().getPath().endsWith("_log"));
         check(lazy.only(id -> id.getPath().endsWith("_log")).equals(logs), "only the chosen blocks");
-        System.out.println("LazyModelLocationsTest: " + eager.size() + " locations are equal");
+        System.out.println("OK: " + eager.size() + " locations are equal");
     }
 
     private void requireEqualSets() {

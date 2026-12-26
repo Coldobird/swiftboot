@@ -33,7 +33,7 @@ public final class WrittenFilesTest {
     public static void main(String[] args) throws Exception {
         Path root = Files.createTempDirectory("written João");
         check(NativeCode.install(root.resolve("cache")) == NativeCode.isSupported(), "native code didn't load");
-        NativeCode.closeLater();
+        NativeCode.closeInBackground();
         ExecutorService threads = Executors.newFixedThreadPool(THREADS);
         try {
             List<Future<Void>> results = threads.invokeAll(IntStream.range(0, THREADS)
@@ -44,7 +44,7 @@ public final class WrittenFilesTest {
         } finally {
             threads.shutdown();
         }
-        System.out.println("Files can be used at once after " + THREADS * ROUNDS + " rounds of writing");
+        System.out.println("OK: files can be used at once after " + THREADS * ROUNDS + " rounds of writing");
     }
 
     private Void run() throws IOException {

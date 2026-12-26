@@ -17,11 +17,11 @@ public final class ClassLoadingPatchesTest {
         test.patchedClassesVerify();
         test.opcodeNamesAreUnchanged();
         test.indexFindsTheSameConfigs();
-        System.out.println("Class loading patches: all tests passed");
+        System.out.println("OK: patched classes verify, opcode names and mixin configs are unchanged");
     }
 
     private void patchedClassesVerify() throws Exception {
-        Map<String, Agent.Patch> patches = Map.of("org.spongepowered.asm.mixin.transformer.MixinProcessor", new MixinConfigsPatch());
+        Map<String, Patch> patches = Map.of("org.spongepowered.asm.mixin.transformer.MixinProcessor", new MixinConfigsPatch());
         PatchedClasses loader = new PatchedClasses(patches);
         for (String name : patches.keySet()) {
             loader.verify(name);

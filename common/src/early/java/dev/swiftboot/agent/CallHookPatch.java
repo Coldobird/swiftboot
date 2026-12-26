@@ -5,7 +5,7 @@ import static org.objectweb.asm.Opcodes.*;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
 
-record CallHookPatch(String method, String owner, String name, String desc, String hook) implements Agent.Patch {
+record CallHookPatch(String method, String owner, String name, String desc, String hook) implements Patch {
     @Override
     public boolean apply(ClassNode node) {
         if (!Hooks.isRegistered(hook)) {

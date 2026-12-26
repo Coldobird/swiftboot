@@ -9,7 +9,7 @@ import org.objectweb.asm.tree.*;
  * Roxy opens every jar four times to look for a few entries. The jars are still open at that point, so read from
  * those. Jars without the text are skipped the way Roxy skips unreadable ones.
  */
-final class RoxyScanPatch implements Agent.Patch {
+final class RoxyScanPatch implements Patch {
     // methods that loop over the jars, and the text a jar needs for them to care about it
     private static final Map<String, Wanted> WANTED = Map.of(
         "containsC2meOpenCl", new Wanted("META-INF/services/net.neoforged.neoforgespi.locating.IModFileCandidateLocator", "c2me.opts.accel.opencl"),

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BiFunction;
 
+/** Collects the classes that access transformers change. Neighboring entries are mostly for the same class. */
 final class AccessTargets implements BiFunction<Set<Object>, List<?>, Set<Object>> {
     @Override
     public Set<Object> apply(Set<Object> known, List<?> changes) {

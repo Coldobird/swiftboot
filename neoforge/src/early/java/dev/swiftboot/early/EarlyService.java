@@ -34,7 +34,7 @@ public final class EarlyService implements ITransformationService {
         environment.getProperty(IEnvironment.Keys.LAUNCHTARGET.get()).ifPresent(ClassLoading::launchTarget);
         environment.getProperty(IEnvironment.Keys.GAMEDIR.get())
             .ifPresent(game -> Warmup.start("config files", new ConfigWarmup(game.resolve("config"))));
-        Warmup.start("hardware details", () -> new HardwareWarmup().run());
+        Warmup.start("hardware details", new HardwareWarmup());
     }
 
     @Override

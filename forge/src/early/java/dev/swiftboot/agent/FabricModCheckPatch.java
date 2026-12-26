@@ -18,15 +18,15 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /** Lets Connector skip jars that can't be Fabric mods. It normally opens every mod a second time to check. */
-final class FabricModCheckPatch implements Agent.Patch {
+final class FabricModCheckPatch implements Patch {
     @Override
     public boolean apply(ClassNode node) {
         MethodNode check = HookCode.method(node, "isFabricModJar", "(Ljava/nio/file/Path;)Z");
-        if (check == null || !Hooks.isRegistered(Agent.MAY_BE_FABRIC)) {
+        if (check == null || !Hooks.isRegistered(Hooks.MAY_BE_FABRIC)) {
             return false;
         }
         LabelNode proceed = new LabelNode();
-        InsnList code = HookCode.find(Agent.MAY_BE_FABRIC);
+        InsnList code = HookCode.find(Hooks.MAY_BE_FABRIC);
         code.add(new VarInsnNode(ALOAD, 0));
         code.add(HookCode.apply());
         code.add(new FieldInsnNode(GETSTATIC, "java/lang/Boolean", "FALSE", "Ljava/lang/Boolean;"));

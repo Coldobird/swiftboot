@@ -6,7 +6,6 @@
   "refmap": "swiftboot.refmap.json",
   "mixins": [],
   "client": [
-    "BlockEntityRenderersMixin",
     "ConnectScreenMixin",
     "EntityRenderDispatcherMixin",
     "EntityRenderersMixin",

@@ -8,7 +8,7 @@ import org.objectweb.asm.tree.*;
  * Unregistering a listener makes Forge search the lists of every event, with a stream for each. Registrate mods
  * unregister thousands at the end of loading. Same search with a plain loop, like EventBus 6.2+ does.
  */
-final class ListenerRemovalPatch implements Agent.Patch {
+final class ListenerRemovalPatch implements Patch {
     private static final String LISTS = "java/util/ArrayList";
     private static final String LOCK = "java/util/concurrent/Semaphore";
 

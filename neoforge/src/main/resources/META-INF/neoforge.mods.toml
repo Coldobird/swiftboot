@@ -1,11 +1,15 @@
 modLoader = "javafml"
 loaderVersion = "[1,)"
 license = "LGPL-3.0-only"
+issueTrackerURL = "https://github.com/Coldobird/swiftboot/issues"
 
 [[mods]]
 modId = "swiftboot"
 version = "@VERSION@"
 displayName = "Swiftboot"
+authors = "Coldobird"
+displayURL = "https://github.com/Coldobird/swiftboot"
+logoFile = "swiftboot.png"
 description = "Makes large modpacks start and reload faster."
 
 [[mixins]]
@@ -25,6 +29,9 @@ config = "swiftboot.mods.mixins.json"
 
 [[mixins]]
 config = "swiftboot.shaders.mixins.json"
+
+[[mixins]]
+config = "swiftboot.timer.mixins.json"
 
 [[dependencies.swiftboot]]
 modId = "minecraft"

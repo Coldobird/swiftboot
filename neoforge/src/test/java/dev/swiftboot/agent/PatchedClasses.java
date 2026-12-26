@@ -9,16 +9,16 @@ import org.objectweb.asm.tree.ClassNode;
 
 /** Redefines classes from the test classpath, some of them patched, so both versions can run side by side. */
 final class PatchedClasses extends ClassLoader {
-    private final Map<String, Agent.Patch> patches;
+    private final Map<String, Patch> patches;
 
-    PatchedClasses(Map<String, Agent.Patch> patches) {
+    PatchedClasses(Map<String, Patch> patches) {
         super(PatchedClasses.class.getClassLoader());
         this.patches = patches;
     }
 
     @Override
     protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
-        Agent.Patch patch = patches.get(name);
+        Patch patch = patches.get(name);
         if (patch == null) {
             return super.loadClass(name, resolve);
         }

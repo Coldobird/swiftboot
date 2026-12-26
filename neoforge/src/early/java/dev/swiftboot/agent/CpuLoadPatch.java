@@ -10,7 +10,7 @@ import org.objectweb.asm.tree.*;
  * NeoForge's loading screen polls CPU load twice a second. On Windows each call burns about 300 ms of CPU. Computing
  * it from the process CPU time since the last call gives the same number.
  */
-final class CpuLoadPatch implements Agent.Patch {
+final class CpuLoadPatch implements Patch {
     static final String HOOK = "swiftboot.cpuLoad";
 
     // share of total CPU used by this process since the last call

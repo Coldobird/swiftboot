@@ -43,6 +43,7 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 remapJar { destinationDirectory = layout.buildDirectory.dir('release') }
 
 processResources {
+    from(rootProject.file('common/icon.png')) { rename { 'swiftboot.png' } }
     // Rust part for Windows, see native/README.md
     from rootProject.file('native/target/release/swiftboot_native.dll')
     def values = [version: project.version]

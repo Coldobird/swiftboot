@@ -17,25 +17,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "net.irisshaders.iris.shaderpack.preprocessor.JcppProcessor", remap = false)
 abstract class JcppProcessorMixin {
     @Unique
-    private static final PreprocessedShaders swiftboot$cache = new PreprocessedShaders(
+    private static final PreprocessedShaders SWIFTBOOT$CACHE = new PreprocessedShaders(
         InstalledMods.gameFolder().resolve(".cache/swiftboot/shaders.bin"), InstalledMods.versions());
 
     @Unique
-    private static final ThreadLocal<PreprocessorRun> swiftboot$current = new ThreadLocal<>();
+    private static final ThreadLocal<PreprocessorRun> SWIFTBOOT$CURRENT = new ThreadLocal<>();
 
     @Inject(method = "glslPreprocessSource", at = @At("HEAD"))
     private static void swiftboot$begin(String source, Iterable<?> macros, CallbackInfoReturnable<String> result) {
-        swiftboot$current.set(new PreprocessorRun(swiftboot$cache, source, macros));
+        SWIFTBOOT$CURRENT.set(new PreprocessorRun(SWIFTBOOT$CACHE, source, macros));
     }
 
     // Everything around the preprocessor still runs, since mods like Iris Additions modify its output.
     @Redirect(method = "glslPreprocessSource", at = @At(value = "INVOKE", target = "Lorg/anarres/cpp/Preprocessor;token()Lorg/anarres/cpp/Token;"))
     private static Token swiftboot$next(Preprocessor preprocessor) throws Exception {
-        return swiftboot$current.get().next(preprocessor);
+        return SWIFTBOOT$CURRENT.get().next(preprocessor);
     }
 
     @Inject(method = "glslPreprocessSource", at = @At("RETURN"))
     private static void swiftboot$end(String source, Iterable<?> macros, CallbackInfoReturnable<String> result) {
-        swiftboot$current.remove();
+        SWIFTBOOT$CURRENT.remove();
     }
 }

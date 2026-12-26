@@ -4,8 +4,15 @@
   "version": "${version}",
   "name": "Swiftboot",
   "description": "Makes large modpacks start and reload faster.",
+  "authors": ["Coldobird"],
+  "contact": {
+    "homepage": "https://github.com/Coldobird/swiftboot",
+    "issues": "https://github.com/Coldobird/swiftboot/issues",
+    "sources": "https://github.com/Coldobird/swiftboot"
+  },
+  "icon": "swiftboot.png",
   "license": "LGPL-3.0-only",
-  "environment": "*",
+  "environment": "client",
   "languageAdapters": {
     "swiftboot": "dev.swiftboot.fabric.EarlyStart"
   },
@@ -17,7 +24,8 @@
     "swiftboot.mods.mixins.json",
     "swiftboot.fabric.mixins.json",
     "swiftboot.reload.mixins.json",
-    "swiftboot.shaders.mixins.json"
+    "swiftboot.shaders.mixins.json",
+    "swiftboot.timer.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.16.10",

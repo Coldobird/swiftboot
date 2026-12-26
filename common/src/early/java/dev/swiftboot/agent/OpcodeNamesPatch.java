@@ -10,7 +10,7 @@ import org.objectweb.asm.tree.*;
  * Mixin looks up the name of every instruction it touches, for error messages, by reflecting over all fields of
  * {@link Opcodes}. Use a switch.
  */
-final class OpcodeNamesPatch implements Agent.Patch {
+final class OpcodeNamesPatch implements Patch {
     // Mixin starts its search after this field
     private static final String START = "UNINITIALIZED_THIS";
 

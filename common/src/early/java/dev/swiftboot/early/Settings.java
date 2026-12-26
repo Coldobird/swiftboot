@@ -1,16 +1,24 @@
 package dev.swiftboot.early;
 
+import dev.swiftboot.agent.Hooks;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 final class Settings {
     private static final String SKIP_CHECKS = "skipRepeatedCodeChecks";
     private static final String EARLY_MENU = "showMenuEarly";
-    private static final String DEFAULTS = """
+    private static final String TIMER = "showStartTimer";
+    private static final Set<String> ON_BY_DEFAULT = Set.of(SKIP_CHECKS, EARLY_MENU);
+    private static final String NEW_FILE = """
         # Java checks the code of every mod at each start. When the same mods have already
         # started once, Swiftboot skips these checks until the menu shows.
         # Set this to false to always check everything.
@@ -20,14 +28,19 @@ final class Settings {
         # while loading, the menu waits for everything again until you change your mods.
         # Set this to false to always wait.
         showMenuEarly=true
+
+        # Shows how long the start has taken so far, and the total in the main menu.
+        showStartTimer=false
         """;
 
+    private final Path file;
     private final Properties values = new Properties();
 
     Settings(Path file) {
+        this.file = file;
         try {
             if (!Files.exists(file)) {
-                AtomicFiles.write(file, DEFAULTS.getBytes(StandardCharsets.UTF_8));
+                AtomicFiles.write(file, NEW_FILE.getBytes(StandardCharsets.UTF_8));
             }
             values.load(new StringReader(Files.readString(file)));
         } catch (IOException | IllegalArgumentException e) {
@@ -37,11 +50,40 @@ final class Settings {
 
     // -Dswiftboot.earlyMenu=true or false replaces the setting for a single launch.
     boolean showsMenuEarly() {
-        String setting = System.getProperty("swiftboot.earlyMenu", values.getProperty(EARLY_MENU, "true"));
-        return !setting.trim().equalsIgnoreCase("false");
+        String setting = System.getProperty("swiftboot.earlyMenu");
+        return setting == null ? isOn(EARLY_MENU) : !setting.trim().equalsIgnoreCase("false");
+    }
+
+    boolean showsTimer() {
+        return isOn(TIMER);
     }
 
     boolean skipsRepeatedCodeChecks() {
-        return !values.getProperty(SKIP_CHECKS, "true").trim().equalsIgnoreCase("false");
+        return isOn(SKIP_CHECKS);
+    }
+
+    /** Lets the game read the settings, and its settings screen change them. */
+    void openToGame() {
+        System.getProperties().put(Hooks.IS_SETTING_ON, (Predicate<String>) this::isOn);
+        System.getProperties().put(Hooks.CHANGE_SETTING, (BiConsumer<String, Boolean>) this::change);
+    }
+
+    private boolean isOn(String name) {
+        String value = values.getProperty(name, "").trim();
+        return ON_BY_DEFAULT.contains(name) ? !value.equalsIgnoreCase("false") : value.equalsIgnoreCase("true");
+    }
+
+    // keeps the comments and everything else in the file
+    private void change(String name, boolean on) {
+        String line = name + "=" + on;
+        try {
+            String text = AtomicFiles.readOrEmpty(file);
+            Matcher current = Pattern.compile("^[ \\t]*" + name + "[ \\t]*[=:].*$", Pattern.MULTILINE).matcher(text);
+            String changed = current.find() ? current.replaceAll(line) : text + "\n" + line + "\n";
+            AtomicFiles.write(file, changed.getBytes(StandardCharsets.UTF_8));
+            values.setProperty(name, String.valueOf(on));
+        } catch (IOException e) {
+            System.err.println("[Swiftboot] Could not save the settings: " + e);
+        }
     }
 }

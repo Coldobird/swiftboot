@@ -123,7 +123,7 @@ public final class PreprocessedShadersTest {
         Files.delete(file);
         Files.createDirectory(file);
         checkAll(sources, macros, new PreprocessedShaders(file, "mods 1"), expected, sources.size(), "a folder in place of the file");
-        System.out.println("PreprocessedShadersTest: " + sources.size() + " sources, " + damaged.size() + " damaged files");
+        System.out.println("OK: " + sources.size() + " sources, " + damaged.size() + " damaged files");
     }
 
     private void checkAll(List<String> sources, List<StringPair> macros, PreprocessedShaders shaders, List<String> expected, int runs,

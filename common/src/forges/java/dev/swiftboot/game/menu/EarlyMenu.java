@@ -38,7 +38,7 @@ public final class EarlyMenu {
     private static final long STEPS_PER_FRAME = 8_000_000L;
     private static final long LOADING_SCREEN_FRAME = 50_000_000L;
     // "below normal" on Windows
-    private static final int LOW_PRIORITY = 3;
+    public static final int LOW_PRIORITY = 3;
 
     // the initial load; null before, after, and if the feature is off
     private static EarlyMenu current;
@@ -252,8 +252,7 @@ public final class EarlyMenu {
             mouseY = y;
             lastMove = now;
         }
-        // after a crash the game draws one more frame
-        if (running || closed || crashed || hasNoStep() || Minecraft.getInstance().getOverlay() != null) {
+        if (running || !canRunStep()) {
             return;
         }
         if (now - lastMove < MOUSE_IDLE && now - lastStep < MAX_STEP_DELAY) {
@@ -266,16 +265,26 @@ public final class EarlyMenu {
             } finally {
                 running = false;
             }
-            // the next step is often already waiting as a task
-            while (hasNoStep() && !closed && !crashed && Minecraft.getInstance().pollTask()) {
-            }
-        } while (!hasNoStep() && !isDone() && !closed && !crashed && Minecraft.getInstance().getOverlay() == null
-            && System.nanoTime() - now < STEPS_PER_FRAME);
+            runTasksUntilStep();
+        } while (!isDone() && canRunStep() && System.nanoTime() - now < STEPS_PER_FRAME);
         lastStep = System.nanoTime();
     }
 
-    private boolean hasNoStep() {
-        return steps.isEmpty() && !loaded;
+    private boolean canRunStep() {
+        return hasStep() && !isExiting() && Minecraft.getInstance().getOverlay() == null;
+    }
+
+    // finishing the load is the last step
+    private boolean hasStep() {
+        return loaded || !steps.isEmpty();
+    }
+
+    // the next step is often already waiting as a task
+    private void runTasksUntilStep() {
+        boolean ranTask = true;
+        while (ranTask && !hasStep() && !isExiting()) {
+            ranTask = Minecraft.getInstance().pollTask();
+        }
     }
 
     private void runStep() {
@@ -363,7 +372,7 @@ public final class EarlyMenu {
         if (ready) {
             return true;
         }
-        if (!menu.isDone() && !menu.closed && !menu.crashed) {
+        if (!menu.isDone() && !menu.isExiting()) {
             menu.blockedRequest = request;
             menu.requestNumber++;
         }
@@ -416,7 +425,7 @@ public final class EarlyMenu {
         if (current != null && current.menuReady.isDone() && !current.waiting) {
             finish(reason, menu -> {
                 menu.runQueuedSteps(Long.MAX_VALUE);
-                Minecraft.getInstance().managedBlock(() -> menu.closed || menu.crashed || menu.allLoaded.isDone());
+                Minecraft.getInstance().managedBlock(() -> menu.isExiting() || menu.allLoaded.isDone());
             });
         }
     }
@@ -426,7 +435,7 @@ public final class EarlyMenu {
         if (menu == null || !Minecraft.getInstance().isSameThread()) {
             return true;
         }
-        if (menu.crashed || menu.closed) {
+        if (menu.isExiting()) {
             return false;
         }
         if (menu.running) {
@@ -439,18 +448,18 @@ public final class EarlyMenu {
         menu.running = true;
         try {
             wait.accept(menu);
-            if (menu.closed || menu.crashed) {
+            if (menu.isExiting()) {
                 return false;
             }
             menu.onLoaded();
-            while (!menu.isDone() && !menu.isRecovering() && !menu.closed && !menu.crashed) {
+            while (!menu.isDone() && !menu.isRecovering() && !menu.isExiting()) {
                 menu.runStep();
             }
         } finally {
             menu.running = false;
         }
         LOGGER.info("Finished loading resources in {} ms for {}", (System.nanoTime() - start) / 1_000_000, reason);
-        return !menu.closed && !menu.crashed && (menu.failure == null || menu.recovered);
+        return !menu.isExiting() && (menu.failure == null || menu.recovered);
     }
 
     // without new frames Windows would call the game unresponsive
@@ -461,14 +470,14 @@ public final class EarlyMenu {
         minecraft.setOverlay(new LoadingOverlay(minecraft, new MenuReload(all, new CompletableFuture<>()), error -> { }, false));
         waiting = true;
         try {
-            while (!allLoaded.isDone() && !closed && !crashed) {
+            while (!allLoaded.isDone() && !isExiting()) {
                 long nextFrame = System.nanoTime() + LOADING_SCREEN_FRAME;
                 game().swiftboot$runFrame();
-                if (closed || crashed) {
+                if (isExiting()) {
                     break;
                 }
                 runQueuedSteps(nextFrame);
-                minecraft.managedBlock(() -> closed || crashed || allLoaded.isDone() || System.nanoTime() - nextFrame >= 0);
+                minecraft.managedBlock(() -> isExiting() || allLoaded.isDone() || System.nanoTime() - nextFrame >= 0);
             }
         } finally {
             waiting = false;
@@ -478,7 +487,7 @@ public final class EarlyMenu {
 
     // once the queue is empty, new steps no longer have to wait in it
     private void runQueuedSteps(long end) {
-        while (!closed && !crashed && !steps.isEmpty() && System.nanoTime() < end) {
+        while (!isExiting() && !steps.isEmpty() && System.nanoTime() < end) {
             runStep();
         }
         runNow |= steps.isEmpty();
@@ -486,6 +495,11 @@ public final class EarlyMenu {
 
     private boolean isDone() {
         return current != this;
+    }
+
+    // after a crash the game still draws one more frame
+    private boolean isExiting() {
+        return closed || crashed;
     }
 
     // loading screen is back for the second attempt
@@ -502,7 +516,7 @@ public final class EarlyMenu {
         allLoaded.whenComplete((done, error) -> failure = error);
         // if there is no menu yet, the loading screen starts the second attempt
         recovering = menuReady.isCompletedExceptionally();
-        while (recovering && !closed && !crashed && !steps.isEmpty()) {
+        while (recovering && !isExiting() && !steps.isEmpty()) {
             runStep();
         }
     }
@@ -535,7 +549,7 @@ public final class EarlyMenu {
         crashMarker.accept(false);
         LOGGER.info("Finished loading");
         StartProgress.loaded();
-        if (blockedRequest != null && !closed && !crashed) {
+        if (blockedRequest != null && !isExiting()) {
             blockedRequest.run();
         }
     }

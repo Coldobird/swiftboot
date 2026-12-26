@@ -2,6 +2,7 @@ package dev.swiftboot.game.mods;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
@@ -14,10 +15,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
     },
     remap = false)
 abstract class EveryCompatBatchesMixin {
-    private static final int BATCHES_PER_THREAD = 4;
+    @Unique
+    private static final int SWIFTBOOT$BATCHES_PER_THREAD = 4;
 
     @Redirect(method = "regenerateDynamicAssets", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(II)I"))
     private int swiftboot$smallerBatches(int threads, int tasksPerThread) {
-        return Math.max(1, tasksPerThread / BATCHES_PER_THREAD);
+        return Math.max(1, tasksPerThread / SWIFTBOOT$BATCHES_PER_THREAD);
     }
 }

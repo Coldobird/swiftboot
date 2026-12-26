@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "package": "dev.swiftboot.game.timer.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "LoadingScreenMixin",
+    "MenuMixin",
+    "MenuShownMixin"
+  ],
+  "injectors": { "defaultRequire": 0 }
+}

@@ -4,6 +4,7 @@ import dev.swiftboot.game.InstalledMods;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Tells the early code how far the start is, and runs work that waits for the menu. */
 public final class StartProgress {
     private static final List<Runnable> AFTER_MENU = new ArrayList<>();
     private static boolean failed;

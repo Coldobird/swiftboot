@@ -1,11 +1,14 @@
-//! HotSpot's `ThreadCritical`. Every thread that loads a class takes it several times, to get and return memory. On Windows
-//! it is a kernel event, so with many threads each short turn costs a switch between threads. This keeps the lock and
-//! replaces what waiting and waking up mean for that one event.
+//! Speeds up HotSpot's `ThreadCritical` lock, which every thread takes several times per loaded class to get and free memory.
+//! On Windows it is a kernel event, so with many threads each short turn costs a thread switch. HotSpot keeps using the event,
+//! but waiting for it and setting it now go to our own lock.
 use crate::image::{Image, Import};
 use crate::lock::Lock;
 use crate::windows::{Handle, INFINITE, PINNED, WAIT_OBJECT_0};
 use std::mem::transmute;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::{Relaxed, SeqCst}};
+use std::sync::atomic::{
+    AtomicBool, AtomicUsize,
+    Ordering::{Relaxed, SeqCst},
+};
 use std::thread;
 use std::time::Duration;
 
@@ -25,7 +28,7 @@ static LOCK: Lock = Lock::new();
 static EVENT: AtomicUsize = AtomicUsize::new(0);
 static WAIT: AtomicUsize = AtomicUsize::new(0);
 static SIGNAL: AtomicUsize = AtomicUsize::new(0);
-static BEGUN: AtomicBool = AtomicBool::new(false);
+static INSTALLED: AtomicBool = AtomicBool::new(false);
 
 unsafe extern "system" fn wait(handle: Handle, milliseconds: u32) -> u32 {
     if handle as usize == EVENT.load(Relaxed) {
@@ -60,14 +63,14 @@ pub fn install() -> Result<(), Refusal> {
     if !*PINNED {
         return Err(Refusal::Protected);
     }
-    if BEGUN.swap(true, SeqCst) {
+    if INSTALLED.swap(true, SeqCst) {
         return Err(Refusal::AlreadyDone);
     }
     WAIT.store(waiting.get(), SeqCst);
     SIGNAL.store(signalling.get(), SeqCst);
     EVENT.store(event as usize, SeqCst);
     unsafe {
-        // Holding both locks while the functions change, nobody can be inside or leave in between.
+        // Hold both locks while swapping the functions, so no thread is inside the lock meanwhile.
         system_wait(event, INFINITE);
         LOCK.acquire();
         let replaced = signalling.replace(signal as *const () as usize) && waiting.replace(wait as *const () as usize);
@@ -79,7 +82,7 @@ pub fn install() -> Result<(), Refusal> {
         }
         admit_old_waiters(event);
     }
-    // A thread may have been about to wait for the event when the functions changed.
+    // A thread may have been about to wait for the event when the functions were swapped.
     let event = event as usize;
     thread::spawn(move || {
         for pause in [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 30000, 60000] {
@@ -104,13 +107,14 @@ unsafe fn admit_old_waiters(event: Handle) {
     }
 }
 
-/// The event, if the code that takes and releases the lock is exactly the known one; `None` for any other.
+/// Finds the event through the code that takes and releases the lock. `None` unless it is exactly the code we know.
 fn find_event(code: &[u8], once: Import, thread_id: Import, waiting: Import, signalling: Import) -> Option<Handle> {
     let mut found = None;
     for at in 0..code.len().saturating_sub(160) {
-        if code[at..at + 2] != [0xff, 0x15] || target(code, at + 2, 0) != once.place() {
+        if code[at..at + 2] != [0xff, 0x15] || target(code, at + 2, 0) != once.address() {
             continue;
         }
+        #[rustfmt::skip]
         let taking = [
             Part::Call(thread_id),
             Part::Code(&[0x39, 0x05]), Part::Owner,                         // cmp [owner], eax
@@ -148,7 +152,7 @@ enum Part<'a> {
     Padding,
 }
 
-/// Compares code with its expected parts; returns the place of the event. The same variable must be used each time.
+/// Returns the address of the event variable if the code has all parts, using the same variables throughout.
 fn matches(code: &[u8], start: usize, parts: &[Part]) -> Option<usize> {
     let (mut at, mut owner, mut event, mut count) = (start, None, None, None);
     let same = |seen: &mut Option<usize>, place| *seen.get_or_insert(place) == place;
@@ -161,7 +165,7 @@ fn matches(code: &[u8], start: usize, parts: &[Part]) -> Option<usize> {
             Part::Call(import) | Part::Jump(import) => {
                 let kind = if matches!(part, Part::Call(_)) { 0x15 } else { 0x25 };
                 at += 6;
-                code[at - 6..at - 4] == [0xff, kind] && target(code, at - 4, 0) == import.place()
+                code[at - 6..at - 4] == [0xff, kind] && target(code, at - 4, 0) == import.address()
             }
             Part::Padding => {
                 while code[at] == 0xcc {
@@ -187,8 +191,8 @@ fn matches(code: &[u8], start: usize, parts: &[Part]) -> Option<usize> {
     event
 }
 
-/// The address an instruction refers to; `rest` is the size of what follows the distance in the same instruction.
+/// The address an instruction refers to. `rest` is how many bytes of the instruction follow the offset.
 fn target(code: &[u8], at: usize, rest: usize) -> usize {
-    let distance = i32::from_le_bytes([code[at], code[at + 1], code[at + 2], code[at + 3]]);
-    (code.as_ptr() as usize + at + 4 + rest).wrapping_add_signed(distance as isize)
+    let offset = i32::from_le_bytes([code[at], code[at + 1], code[at + 2], code[at + 3]]);
+    (code.as_ptr() as usize + at + 4 + rest).wrapping_add_signed(offset as isize)
 }

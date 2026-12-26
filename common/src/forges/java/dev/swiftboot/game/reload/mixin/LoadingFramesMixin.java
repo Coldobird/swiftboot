@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(Minecraft.class)
 abstract class LoadingFramesMixin {
     @Unique
-    private static final long NANOS_PER_FRAME = 50_000_000;
+    private static final long SWIFTBOOT$NANOS_PER_FRAME = 50_000_000;
     @Shadow
     private Overlay overlay;
     @Unique
@@ -29,7 +29,7 @@ abstract class LoadingFramesMixin {
             RenderSystem.limitDisplayFPS(limit);
             return;
         }
-        long next = swiftboot$lastFrame + NANOS_PER_FRAME;
+        long next = swiftboot$lastFrame + SWIFTBOOT$NANOS_PER_FRAME;
         ((Minecraft) (Object) this).managedBlock(() -> System.nanoTime() - next >= 0 || overlay != loading);
         swiftboot$lastFrame = System.nanoTime();
     }

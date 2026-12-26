@@ -11,7 +11,8 @@ final class MenuResources {
     private MenuResources() {
     }
 
-    // Shaders of mods that draw on the title screen. Some mods also set up entity and shield renderers for their items when the first menu opens
+    // shaders of mods that draw on the title screen, plus the entity and shield renderers some mods set up for their items
+    // when the first menu opens
     static boolean isNeeded(PreparableReloadListener listener) {
         return listener instanceof EntityModelSet || listener.getName().equals(SHADERS);
     }

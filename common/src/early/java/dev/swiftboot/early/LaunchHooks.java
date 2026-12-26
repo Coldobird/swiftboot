@@ -19,7 +19,7 @@ final class LaunchHooks {
     }
 
     static void whenLoaded(Runnable next) {
-        when(BytecodeChecks.LOADED_HOOK, next);
+        when(Hooks.LOADED, next);
     }
 
     static void when(String hook, Runnable next) {

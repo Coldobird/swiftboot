@@ -5,7 +5,7 @@ import static org.objectweb.asm.Opcodes.*;
 import org.objectweb.asm.tree.*;
 
 /** Runs {@link ReadsClosure} before the JDK's propagation loop, which then has nothing left to do. */
-final class ModuleResolverPatch implements Agent.Patch {
+final class ModuleResolverPatch implements Patch {
     static final String HOOK = "swiftboot.reads";
 
     @Override

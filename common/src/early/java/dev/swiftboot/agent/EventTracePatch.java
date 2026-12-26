@@ -14,7 +14,7 @@ import org.objectweb.asm.tree.MethodNode;
  * The loader logs two trace messages per event and mod, 100k+ in a big pack. The log config formats them before
  * throwing them away.
  */
-final class EventTracePatch implements Agent.Patch {
+final class EventTracePatch implements Patch {
     @Override
     public boolean apply(ClassNode node) {
         boolean found = false;

@@ -1,5 +1,6 @@
 package dev.swiftboot.early;
 
+import dev.swiftboot.agent.Hooks;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -11,10 +12,6 @@ import java.util.Optional;
  * didn't finish, everything is verified again.
  */
 final class BytecodeChecks {
-    /** {@code Runnable}, called by the game mod when the loading screen closes */
-    static final String MENU_HOOK = "swiftboot.menuShown";
-    /** {@code Runnable}, called by the game mod when everything loaded without errors */
-    static final String LOADED_HOOK = "swiftboot.loaded";
     private static final String FLAG = "BytecodeVerificationRemote";
 
     private final Path file;
@@ -38,8 +35,8 @@ final class BytecodeChecks {
                 disabledFlag.set(false);
                 System.out.println("[Swiftboot] Mods unchanged since the last launch, skipping bytecode verification");
             }
-            System.getProperties().put(MENU_HOOK, (Runnable) this::menuShown);
-            System.getProperties().put(LOADED_HOOK, (Runnable) () -> loaded(installed));
+            System.getProperties().put(Hooks.MENU_SHOWN, (Runnable) this::menuShown);
+            System.getProperties().put(Hooks.LOADED, (Runnable) () -> loaded(installed));
         } catch (Throwable e) {
             System.err.println("[Swiftboot] Could not skip bytecode verification: " + e);
         }

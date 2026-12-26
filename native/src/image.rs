@@ -1,4 +1,4 @@
-//! A program library that is already loaded: its code, and the functions it takes from other libraries.
+//! Finds the code and imported functions of a DLL that is already loaded.
 use crate::windows::{wide, GetModuleHandleW, VirtualProtect, PAGE_READWRITE};
 use std::ffi::CStr;
 use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
@@ -38,7 +38,7 @@ impl Image {
         }
     }
 
-    /// Where this library keeps the address of a function it imports by name.
+    /// The import table slot of a function.
     pub fn import(&self, function: &CStr) -> Option<Import> {
         unsafe {
             let mut library = self.read::<u32>(self.headers() + 24 + 112 + 8) as usize;
@@ -53,8 +53,8 @@ impl Image {
                     if name == 0 {
                         break;
                     }
-                    let by_number = name >> 63 != 0;
-                    if !by_number && CStr::from_ptr(self.base.add(name as usize + 2).cast()) == function {
+                    let by_ordinal = name >> 63 != 0;
+                    if !by_ordinal && CStr::from_ptr(self.base.add(name as usize + 2).cast()) == function {
                         return Some(Import(self.base.add(slots + entry).cast()));
                     }
                 }
@@ -69,7 +69,7 @@ impl Image {
 pub struct Import(*const AtomicUsize);
 
 impl Import {
-    pub fn place(&self) -> usize {
+    pub fn address(&self) -> usize {
         self.0 as usize
     }
 
@@ -77,7 +77,7 @@ impl Import {
         unsafe { (*self.0).load(SeqCst) }
     }
 
-    /// Lets the library call another function instead.
+    /// Makes the DLL call another function instead.
     pub fn replace(&self, function: usize) -> bool {
         unsafe {
             let mut previous = 0;

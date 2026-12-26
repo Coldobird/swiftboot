@@ -5,7 +5,7 @@ import static org.objectweb.asm.Opcodes.*;
 import org.objectweb.asm.tree.*;
 
 /** I18nUpdateMod rebuilds its resource pack every launch and writes each zip field to disk separately. */
-final class BufferedZipPatch implements Agent.Patch {
+final class BufferedZipPatch implements Patch {
     private static final String BUFFER = "java/io/BufferedOutputStream";
 
     @Override

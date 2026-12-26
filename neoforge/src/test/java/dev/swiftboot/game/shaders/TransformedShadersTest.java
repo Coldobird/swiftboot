@@ -47,7 +47,7 @@ public final class TransformedShadersTest {
         check(first.find("unknown", sources) == null, "an unknown program was found");
         check(first.key(sources, new ForeignParameters()) == null, "foreign parameters have a key");
         checkKeys(file, sources);
-        System.out.println("TransformedShadersTest: " + programs.size() + " programs");
+        System.out.println("OK: " + programs.size() + " programs");
     }
 
     // everything that affects the result must be in the key

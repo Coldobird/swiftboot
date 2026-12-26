@@ -5,7 +5,7 @@ import static org.objectweb.asm.Opcodes.*;
 import org.objectweb.asm.tree.*;
 
 /** FML parses each mods.toml, writes it back out and parses that. Give it the already parsed one. */
-final class ModsTomlPatch implements Agent.Patch {
+final class ModsTomlPatch implements Patch {
     private static final String FILE_CONFIG = "com/electronwill/nightconfig/core/file/FileConfig";
 
     @Override

@@ -19,7 +19,6 @@ import org.lwjgl.opengl.GL30;
 /** Remembers what is bound and enabled, for a frame in the middle of other work with the graphics card. */
 final class DrawingState {
     private static final int TEXTURE_UNITS = 12;
-    private static final int[] SWITCHES = {GL11.GL_BLEND, GL11.GL_DEPTH_TEST, GL11.GL_CULL_FACE, GL11.GL_SCISSOR_TEST};
 
     private final int drawTarget = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
     private final int readTarget = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
@@ -32,7 +31,10 @@ final class DrawingState {
     private final float[] clearColor = new float[4];
     private final ByteBuffer colorMask = BufferUtils.createByteBuffer(4);
     private final int[] textures = new int[TEXTURE_UNITS];
-    private final boolean[] enabled = new boolean[SWITCHES.length];
+    private final boolean blending = GL11.glIsEnabled(GL11.GL_BLEND);
+    private final boolean depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+    private final boolean culling = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+    private final boolean scissorTest = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
     private final int[] blend = {GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB), GL11.glGetInteger(GL14.GL_BLEND_DST_RGB),
         GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA), GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA)};
     private final int depthFunction = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
@@ -51,9 +53,6 @@ final class DrawingState {
         GL11.glGetIntegerv(GL11.GL_SCISSOR_BOX, scissor);
         GL11.glGetFloatv(GL11.GL_COLOR_CLEAR_VALUE, clearColor);
         GL11.glGetBooleanv(GL11.GL_COLOR_WRITEMASK, colorMask);
-        for (int i = 0; i < SWITCHES.length; i++) {
-            enabled[i] = GL11.glIsEnabled(SWITCHES[i]);
-        }
         for (int i = 0; i < TEXTURE_UNITS; i++) {
             shaderTextures[i] = RenderSystem.getShaderTexture(i);
             GL13.glActiveTexture(GL13.GL_TEXTURE0 + i);
@@ -86,10 +85,10 @@ final class DrawingState {
         GlStateManager._blendFuncSeparate(blend[0], blend[1], blend[2], blend[3]);
         GlStateManager._depthFunc(depthFunction);
         GlStateManager._depthMask(depthMask);
-        set(enabled[0], GlStateManager::_enableBlend, GlStateManager::_disableBlend);
-        set(enabled[1], GlStateManager::_enableDepthTest, GlStateManager::_disableDepthTest);
-        set(enabled[2], GlStateManager::_enableCull, GlStateManager::_disableCull);
-        set(enabled[3], GlStateManager::_enableScissorTest, GlStateManager::_disableScissorTest);
+        set(blending, GlStateManager::_enableBlend, GlStateManager::_disableBlend);
+        set(depthTest, GlStateManager::_enableDepthTest, GlStateManager::_disableDepthTest);
+        set(culling, GlStateManager::_enableCull, GlStateManager::_disableCull);
+        set(scissorTest, GlStateManager::_enableScissorTest, GlStateManager::_disableScissorTest);
     }
 
     private int currentTarget(int target) {
