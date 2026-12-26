@@ -19,7 +19,6 @@ public final class JvmStart {
         if (Startup.isDisabled() || !Files.isDirectory(game.resolve("mods"))) {
             return;
         }
-        NativeCode.beginEarly(Startup.cacheIn(game));
         try {
             ConcurrentFileSystems.enable();
             System.getProperties().put(Hooks.CONCURRENT_MAPS, true);

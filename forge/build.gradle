@@ -58,9 +58,6 @@ mixin {
     mixinConfigs.each { config it }
 }
 
-// Rust part for Windows, see native/README.md
-processEarlyResources { from rootProject.file('native/target/release/swiftboot_native.dll') }
-
 processResources {
     def values = [version: project.version]
     inputs.properties values
@@ -77,7 +74,7 @@ def fullJar = tasks.register('fullJar', Jar) {
     archiveClassifier = ''
     destinationDirectory = layout.buildDirectory.dir('release')
     from sourceSets.early.output
-    from(rootProject.files('LICENSE', 'LICENSE.GPL', 'native/THIRD-PARTY.txt')) { into 'META-INF' }
+    from(rootProject.files('LICENSE', 'LICENSE.GPL')) { into 'META-INF' }
     // same layout as the loader's own Jar-in-Jar
     into('META-INF/jarjar') {
         from(tasks.named('reobfJar')) { rename { 'swiftboot-game.jar' } }

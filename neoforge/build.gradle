@@ -63,9 +63,6 @@ dependencies {
     testImplementation 'org.anarres:jcpp:1.4.14'
 }
 
-// Rust part for Windows, see native/README.md
-processEarlyResources { from rootProject.file('native/target/release/swiftboot_native.dll') }
-
 processResources {
     inputs.property 'version', project.version
     filesMatching('META-INF/neoforge.mods.toml') { filter(ReplaceTokens, tokens: [VERSION: project.version]) }
@@ -79,7 +76,7 @@ def fullJar = tasks.register('fullJar', Jar) {
     archiveVersion = "${project.version}+neoforge.1.21.1"
     destinationDirectory = layout.buildDirectory.dir('release')
     from sourceSets.early.output
-    from(rootProject.files('LICENSE', 'LICENSE.GPL', 'native/THIRD-PARTY.txt')) { into 'META-INF' }
+    from(rootProject.files('LICENSE', 'LICENSE.GPL')) { into 'META-INF' }
     // same layout as the loader's own Jar-in-Jar
     into('META-INF/jarjar') {
         from(tasks.named('jar')) { rename { 'swiftboot-game.jar' } }

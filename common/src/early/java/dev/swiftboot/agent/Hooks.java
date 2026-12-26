@@ -36,8 +36,6 @@ public final class Hooks {
     public static final String CLASS_LOADED = "swiftboot.classLoaded";
     /** {@code Object[]{service, String name, Boolean transformed, Integer flags} -> ClassNode}, reads a class for Mixin */
     public static final String MIXIN_CLASS = "swiftboot.mixinClass";
-    /** {@code Object[]{FileSystem zip, Object entry} -> InputStream}, reads an entry for the JDK's zip file system */
-    public static final String READ_ENTRY = "swiftboot.readEntry";
     /** {@code Object[]{service, Type, Boolean isEmpty, String reason} -> ?}, before Mixin votes on a class */
     public static final String MIXIN_VOTE = "swiftboot.mixinVote";
     /** {@code Predicate<String>}, true if no mixin targets the class; false until the mixins are known */

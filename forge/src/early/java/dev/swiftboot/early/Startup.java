@@ -26,7 +26,7 @@ final class Startup {
     private Startup(Path game) {
         this.game = game;
         mods = game.resolve("mods");
-        cache = cacheIn(game);
+        cache = game.resolve(".cache/swiftboot");
         scans = new ScanCache(cache.resolve("scans.bin"));
     }
 
@@ -35,10 +35,6 @@ final class Startup {
             current = new Startup(game.toAbsolutePath().normalize());
             current.start();
         }
-    }
-
-    static Path cacheIn(Path game) {
-        return game.resolve(".cache/swiftboot");
     }
 
     static boolean isDisabled() {

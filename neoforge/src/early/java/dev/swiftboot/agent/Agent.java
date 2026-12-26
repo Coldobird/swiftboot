@@ -23,8 +23,6 @@ public final class Agent {
     private static final String DETACH_HOOK = "swiftboot.detach";
     private static final Map<String, List<Patch>> PATCHES = Map.ofEntries(
         Map.entry("java/lang/module/Resolver", List.of(new ModuleResolverPatch(), new ModuleExportsPatch())),
-        Map.entry("jdk/nio/zipfs/ZipFileSystem", List.of(
-            MethodHookPatch.atStart("getInputStream", "(Ljdk/nio/zipfs/ZipFileSystem$Entry;)Ljava/io/InputStream;", Hooks.READ_ENTRY))),
         Map.entry("cpw/mods/cl/ModuleClassLoader", List.of(new ResourceIndexPatch(),
             new MethodHookPatch("readerToClass", "(Ljava/lang/module/ModuleReader;Ljava/lang/module/ModuleReference;Ljava/lang/String;)Ljava/lang/Class;",
                 null, Hooks.CLASS_LOADED))),

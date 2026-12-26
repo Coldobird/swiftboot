@@ -26,7 +26,7 @@ final class Startup {
     private static Startup current;
 
     private final Path mods = FMLPaths.MODSDIR.get().toAbsolutePath().normalize();
-    private final Path cache = cacheIn(FMLPaths.GAMEDIR.get().toAbsolutePath().normalize());
+    private final Path cache = FMLPaths.GAMEDIR.get().toAbsolutePath().normalize().resolve(".cache/swiftboot");
     private final Workers workers = new Workers();
     private final LastLaunch lastLaunch = new LastLaunch(cache.resolve("last-launch.txt"));
     private final ModDescriptions descriptions = new ModDescriptions();
@@ -51,10 +51,6 @@ final class Startup {
             current.start();
         }
         return current;
-    }
-
-    static Path cacheIn(Path game) {
-        return game.resolve(".cache/swiftboot");
     }
 
     static boolean isDisabled() {

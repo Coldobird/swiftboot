@@ -1,7 +1,6 @@
 package dev.swiftboot.early;
 
 import dev.swiftboot.agent.Hooks;
-import java.nio.file.FileSystem;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Predicate;
@@ -10,7 +9,6 @@ final class ClassLoading {
     // by the time one of these loads, everything that can transform game classes is known
     static final List<String> FIRST_CLASSES = List.of(
         "net.minecraft.client.main.Main", "net.minecraft.server.Main", "net.minecraft.data.Main");
-    private static Runnable onClient;
 
     private final Path cache;
     private final InstalledMods installed;
@@ -23,9 +21,6 @@ final class ClassLoading {
     }
 
     void begin() {
-        if (NativeCode.install(cache)) {
-            onClient = this::beginClient;
-        }
         MetaspaceTuning metaspace = new MetaspaceTuning();
         metaspace.begin();
         LaunchHooks.whenLoaded(metaspace::finish);
@@ -37,29 +32,6 @@ final class ClassLoading {
         });
         LaunchHooks.whenLoaded(unchanged::save);
         preload(unchanged);
-    }
-
-    // ModLauncher sets the launch target after constructing the services, before initialize.
-    static void launchTarget(String target) {
-        if (onClient != null && target.contains("client")) {
-            onClient.run();
-        }
-        onClient = null;
-    }
-
-    private void beginClient() {
-        NativeCode.closeLater();
-        LaunchHooks.when(BytecodeChecks.MENU_HOOK, NativeCode::closeAtOnce);
-        LaunchHooks.when("swiftboot.failed", NativeCode::closeAtOnce);
-        try {
-            MappedZips mapped = new MappedZips();
-            LaunchHooks.optional(Hooks.READ_ENTRY, call -> mapped.read((FileSystem) call[0], call[1]));
-            Runnable closeZips = () -> workers.start(mapped::finish);
-            LaunchHooks.whenLoaded(closeZips);
-            LaunchHooks.when("swiftboot.failed", closeZips);
-        } catch (ReflectiveOperationException | RuntimeException error) {
-            System.err.println("[Swiftboot] Java reads zips itself: " + error);
-        }
     }
 
     private void preload(UnchangedClasses unchanged) {

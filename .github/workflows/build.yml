@@ -16,29 +16,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  native:
-    runs-on: windows-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - run: cargo build --release --locked
-        working-directory: native
-      - uses: actions/upload-artifact@v7
-        with:
-          name: Native code
-          path: native/target/release/swiftboot_native.dll
-          if-no-files-found: error
-
   build:
-    needs: native
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: Native code
-          path: native/target/release
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -76,7 +58,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          pattern: Swiftboot for *
           path: files
       - name: Create the release if this version has none
         env:
