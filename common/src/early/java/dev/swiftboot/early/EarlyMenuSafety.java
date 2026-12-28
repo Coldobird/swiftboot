@@ -24,7 +24,7 @@ final class EarlyMenuSafety {
                 System.out.println("[Swiftboot] The last launch with the early menu did not finish, so it is off until the mods change");
                 return;
             }
-            System.getProperties().put(Hooks.EARLY_MENU_RISK, (Consumer<Boolean>) risky -> updateMarker(risky, installed));
+            Hooks.put(Hooks.EARLY_MENU_RISK, (Consumer<Boolean>) risky -> updateMarker(risky, installed));
         } catch (IOException e) {
             System.err.println("[Swiftboot] Early menu disabled: " + e);
         }

@@ -16,7 +16,12 @@
     "TaczCubesMixin",
     "TaczGunPackMixin",
     "XaeroRequestsMixin",
-    "XaeroSettingsMixin"
+    "XaeroSettingsMixin",
+    "ZetaEventBusMixin"
+  ],
+  "client": [
+    "EpicFightAnimationsMixin",
+    "EpicFightHashMixin"
   ],
   "injectors": {
     "defaultRequire": 0

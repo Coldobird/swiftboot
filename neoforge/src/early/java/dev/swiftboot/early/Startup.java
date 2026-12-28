@@ -99,7 +99,7 @@ final class Startup {
 
     private void registerHooks() {
         if (jarFiles != null) {
-            System.getProperties().put(JarFiles.HOOK, jarFiles);
+            Hooks.put(JarFiles.HOOK, jarFiles);
         }
         Hooks.register(Hooks.OPEN_ZIP, ThrowingFunction.unchecked(zips::open));
         Hooks.register(Hooks.OPEN_MOD, this::openMod);
@@ -123,7 +123,7 @@ final class Startup {
         LaunchHooks.optional(Hooks.STORE_SCAN, scans::store);
         LaunchHooks.optional(Hooks.SCAN_FINISHED, this::scanFinished);
         try {
-            System.getProperties().put(Hooks.RESOURCE_INDEX, new ResourceIndex());
+            Hooks.put(Hooks.RESOURCE_INDEX, new ResourceIndex());
         } catch (ReflectiveOperationException | RuntimeException error) {
             System.err.println("[Swiftboot] Could not index mod resources: " + error);
         }

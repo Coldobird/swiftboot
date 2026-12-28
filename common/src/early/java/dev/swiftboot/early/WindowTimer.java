@@ -17,7 +17,7 @@ final class WindowTimer {
 
     private static String addTime(String text) {
         long now = System.currentTimeMillis();
-        System.getProperties().put(Hooks.WINDOW_TIMER_SHOWN, now);
+        Hooks.put(Hooks.WINDOW_TIMER_SHOWN, now);
         long seconds = (now - START) / 1000;
         return text + String.format(Locale.ROOT, "  Time: %d:%02d", seconds / 60, seconds % 60);
     }

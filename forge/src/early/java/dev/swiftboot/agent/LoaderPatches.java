@@ -23,6 +23,7 @@ final class LoaderPatches {
         Map.entry("i18nupdatemod/core/ResourcePackConverter", List.of(new BufferedZipPatch())),
         Map.entry("net/minecraftforge/fml/earlydisplay/PerformanceInfo", List.of(new WindowTextPatch())),
         Map.entry("net/minecraftforge/fml/javafmlmod/FMLModContainer", List.of(new EventTracePatch())),
+        Map.entry("net/minecraftforge/eventbus/ListenerList", List.of(new UnfinishedListPatch())),
         Map.entry("net/minecraftforge/eventbus/ListenerList$ListenerListInst", List.of(new ListenerRemovalPatch())),
         Map.entry("net/minecraftforge/fml/loading/moddiscovery/ModFile", List.of(
             new MethodHookPatch("compileContent", "()Lnet/minecraftforge/forgespi/language/ModFileScanData;", Hooks.LOAD_SCAN, Hooks.STORE_SCAN))),

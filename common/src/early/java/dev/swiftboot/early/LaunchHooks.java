@@ -24,7 +24,7 @@ final class LaunchHooks {
 
     static void when(String hook, Runnable next) {
         Object other = System.getProperties().get(hook);
-        System.getProperties().put(hook, (Runnable) () -> {
+        Hooks.put(hook, (Runnable) () -> {
             if (other != null) {
                 ((Runnable) other).run();
             }

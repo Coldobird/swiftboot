@@ -33,11 +33,20 @@ final class ClassPreloader {
     }
 
     private void begin(ClassLoader loader) {
-        List<String> names = cache.read();
-        if (names.isEmpty()) {
+        List<String> recorded = cache.read();
+        if (recorded.isEmpty()) {
             return;
         }
         recording = false;
+        List<String> names;
+        try {
+            // The Impossible Library moves its classes from a parent loader to this one while we run. Loaded too early,
+            // they stay in the parent and can't find the game.
+            names = recorded.stream().filter(new OwnPackages(loader)::contain).toList();
+        } catch (ReflectiveOperationException | RuntimeException error) {
+            System.err.println("[Swiftboot] Could not load classes early: " + error);
+            return;
+        }
         // transforming is single-threaded, and more threads waiting for it would only slow the game down
         List<String> changed = names.stream().filter(name -> !unchanged.test(name)).toList();
         List<String> others = names.stream().filter(unchanged).toList();

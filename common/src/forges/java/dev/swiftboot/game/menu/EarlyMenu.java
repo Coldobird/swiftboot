@@ -40,10 +40,17 @@ public final class EarlyMenu {
     // "below normal" on Windows
     public static final int LOW_PRIORITY = 3;
 
-    // the initial load; null before, after, and if the feature is off
+    // the initial load or its repeat; null before, after, and if the feature is off
     private static EarlyMenu current;
     private static EarlyMenu starting;
     private static boolean created;
+    // a mod asked for another reload during the first one, usually because its listener was registered too late
+    private static boolean repeatNext;
+    // until then, screens that open belong to the start of the game
+    private static boolean playerActed;
+    // last screen or request that was blocked because the game was reloading
+    private static Runnable blockedRequest;
+    private static int requestNumber;
 
     // true while a crash could be the early menu's fault
     private final Consumer<Boolean> crashMarker;
@@ -56,13 +63,10 @@ public final class EarlyMenu {
     private Runnable finishReload = () -> { };
     private final LoadingScreenCallbacks callbacks = new LoadingScreenCallbacks(this::endLoadingScreen);
     private final MenuMods menuMods = new MenuMods();
+    // the second reload of the start, with everything from the first one already loaded
+    private final boolean isRepeat;
     private ReloadInstance all;
     private CompletableFuture<?> allLoaded;
-    // last screen or request that was blocked because the game was reloading
-    private Runnable blockedRequest;
-    private int requestNumber;
-    // until then, screens that open belong to the start of the game
-    private boolean playerActed;
     // something needs everything loaded now, stop waiting for the menu
     private volatile boolean runNow;
     private volatile boolean allPrepared;
@@ -84,19 +88,67 @@ public final class EarlyMenu {
     private long lastFrame;
     private long longestPause;
 
-    private EarlyMenu(Consumer<Boolean> crashMarker) {
+    private EarlyMenu(Consumer<Boolean> crashMarker, boolean isRepeat) {
         this.crashMarker = crashMarker;
+        this.isRepeat = isRepeat;
+        if (isRepeat) {
+            menuReady.complete(null);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Consumer<Boolean> findCrashMarker() {
+        return (Consumer<Boolean>) System.getProperties().get("swiftboot.earlyMenuRisk");
     }
 
     /** Returns null if resources should load normally. */
-    @SuppressWarnings("unchecked")
     public static EarlyMenu create(List<PreparableReloadListener> listeners) {
-        Object crashMarker = System.getProperties().get("swiftboot.earlyMenuRisk");
+        if (current != null && current.isRepeat && !current.isSplit) {
+            return current;
+        }
+        Consumer<Boolean> crashMarker = findCrashMarker();
         if (created || crashMarker == null) {
             return null;
         }
         created = true;
-        return listeners.stream().anyMatch(FontManager.class::isInstance) ? new EarlyMenu((Consumer<Boolean>) crashMarker) : null;
+        return listeners.stream().anyMatch(FontManager.class::isInstance) ? new EarlyMenu(crashMarker, false) : null;
+    }
+
+    /** True while a reload that was requested during the start has to wait, so the menu can stay open. */
+    public static boolean holdReload() {
+        return current != null && !current.isRepeat && !current.recovering && current.menuReady.isDone() && !current.menuReady.isCompletedExceptionally();
+    }
+
+    public static boolean canRepeat() {
+        return repeatNext && current == null && Minecraft.getInstance().level == null && Minecraft.getInstance().getOverlay() == null;
+    }
+
+    public static void repeat(Supplier<CompletableFuture<Void>> reload) {
+        repeatNext = false;
+        // create and beforeLoadingScreen recognize the reload by this
+        EarlyMenu menu = new EarlyMenu(findCrashMarker(), true);
+        current = menu;
+        try {
+            reload.get().thenRun(() -> {
+                if (current == null) {
+                    // it was abandoned, otherwise finishLoading does this
+                    runBlockedRequest();
+                }
+            });
+        } finally {
+            if (menu.all == null) {
+                menu.abandon();
+            }
+        }
+    }
+
+    private void abandon() {
+        runNow = true;
+        current = null;
+        while (!steps.isEmpty()) {
+            game().swiftboot$runTask(steps.remove());
+        }
+        crashMarker.accept(false);
     }
 
     /** For launches that go straight into a world or server, there is no menu to show. */
@@ -107,11 +159,17 @@ public final class EarlyMenu {
     public ReloadInstance start(Supplier<ReloadInstance> loading) {
         crashMarker.accept(true);
         starting = this;
+        ReloadInstance reload;
         try {
-            all = loading.get();
+            reload = loading.get();
         } finally {
             starting = null;
         }
+        if (isRepeat) {
+            // mods can wrap it, beforeLoadingScreen gets the final one
+            return reload;
+        }
+        all = reload;
         if (!isSplit) {
             crashMarker.accept(false);
             return all;
@@ -133,9 +191,9 @@ public final class EarlyMenu {
         isSplit = true;
         List<PreparableReloadListener> split = new ArrayList<>();
         CompletableFuture<?> previous = CompletableFuture.completedFuture(null);
-        boolean forMenu = true;
+        boolean forMenu = !isRepeat;
         for (PreparableReloadListener listener : listeners) {
-            if (forMenu || MenuResources.isNeeded(listener) || menuMods.isNeeded(listener)) {
+            if (forMenu || !isRepeat && (MenuResources.isNeeded(listener) || menuMods.isNeeded(listener))) {
                 MenuListener early = new MenuListener(listener, previous);
                 previous = early.finished();
                 split.add(early);
@@ -190,19 +248,27 @@ public final class EarlyMenu {
     // until the menu shows, background work for later listeners runs at low priority
     private Executor lowPriorityExecutor(Executor executor) {
         return task -> executor.execute(() -> {
-            Thread worker = Thread.currentThread();
-            int priority = worker.getPriority();
-            if (runNow || menuReady.isDone() || priority <= LOW_PRIORITY) {
+            if (runNow || menuReady.isDone()) {
                 task.run();
-                return;
-            }
-            worker.setPriority(LOW_PRIORITY);
-            try {
-                task.run();
-            } finally {
-                worker.setPriority(priority);
+            } else {
+                runAtLowPriority(task);
             }
         });
+    }
+
+    public static void runAtLowPriority(Runnable task) {
+        Thread worker = Thread.currentThread();
+        int priority = worker.getPriority();
+        if (priority <= LOW_PRIORITY) {
+            task.run();
+            return;
+        }
+        worker.setPriority(LOW_PRIORITY);
+        try {
+            task.run();
+        } finally {
+            worker.setPriority(priority);
+        }
     }
 
     /** Runs queued steps between frames, unless the mouse is moving. */
@@ -302,18 +368,19 @@ public final class EarlyMenu {
         }
         if (isAllowed(screen)) {
             if (!current.recovering) {
-                current.blockedRequest = null;
+                blockedRequest = null;
             }
             return true;
         }
-        return finishFor(screen == null ? "the game" : screen.getClass().getName(), () -> Minecraft.getInstance().setScreen(screen));
+        Runnable request = () -> Minecraft.getInstance().setScreen(screen);
+        return screen == null ? finishFor("the game", request) : finishFor(screen.getClass().getName(), request, EarlyMenu::waitWithoutMenu);
     }
 
     /** Mods can replace the title screen with their own. False if it has to open later. */
     public static boolean beforeReplacedScreen(Screen screen) {
         return current == null || !current.menuReady.isDone() || isAllowed(screen)
             // after a failure the mod has to build its screen again
-            || finishFor(screen.getClass().getName(), () -> Minecraft.getInstance().setScreen(new TitleScreen()));
+            || finishFor(screen.getClass().getName(), () -> Minecraft.getInstance().setScreen(new TitleScreen()), EarlyMenu::waitWithoutMenu);
     }
 
     // The first screens a pack shows are allowed too, they are menus or notices. If they do need something, it finishes
@@ -326,12 +393,12 @@ public final class EarlyMenu {
         if (ALLOWED_SCREENS.contains(screen.getClass())) {
             return true;
         }
-        return (screen instanceof TitleScreen || !current.playerActed) && !current.menuMods.isLoading(screen);
+        return (screen instanceof TitleScreen || !playerActed) && (current.isRepeat || !current.menuMods.isLoading(screen));
     }
 
     public static void playerActed() {
         if (current != null && current.menuReady.isDone() && Minecraft.getInstance().getOverlay() == null) {
-            current.playerActed = true;
+            playerActed = true;
         }
     }
 
@@ -340,10 +407,28 @@ public final class EarlyMenu {
         return current == null ? callback : current.callbacks.wrapGame(callback);
     }
 
-    public static void loadingScreenCreated(Overlay overlay) {
-        if (current != null && !current.running && !current.recovering && !current.menuReady.isCompletedExceptionally()) {
-            current.callbacks.wrapAll(overlay);
+    /** False if the loading screen shouldn't show, because the menu stays open. */
+    public static boolean beforeLoadingScreen(Overlay overlay) {
+        if (current == null || current.running || current.recovering || current.menuReady.isCompletedExceptionally()) {
+            return true;
         }
+        if (!current.isRepeat) {
+            current.callbacks.wrapAll(overlay);
+            return true;
+        }
+        if (current.all != null) {
+            return true;
+        }
+        ReloadInstance reload = current.callbacks.take(overlay);
+        if (reload == null) {
+            // some mod's own loading screen, repeat gives up
+            return true;
+        }
+        EarlyMenu menu = current;
+        menu.all = reload;
+        menu.allLoaded = reload.done();
+        menu.allLoaded.whenComplete((done, error) -> Minecraft.getInstance().execute(menu::onLoaded));
+        return false;
     }
 
     private void endLoadingScreen(Optional<Throwable> error) {
@@ -355,33 +440,44 @@ public final class EarlyMenu {
     }
 
     /**
-     * Like {@link #finish}, but if it returns false the request runs once the game is ready. Only the latest request is
-     * kept.
+     * Shows the loading screen until all resources are loaded. If it returns false, the request runs once the game is
+     * ready. Only the latest request is kept.
      */
     public static boolean finishFor(String reason, Runnable request) {
-        EarlyMenu menu = current;
-        if (menu == null) {
+        return finishFor(reason, request, EarlyMenu::waitWithLoadingScreen);
+    }
+
+    private static boolean finishFor(String reason, Runnable request, Consumer<EarlyMenu> wait) {
+        if (current == null) {
             return true;
         }
-        int number = menu.requestNumber;
-        menu.blockedRequest = null;
-        boolean ready = finish(reason);
-        if (number != menu.requestNumber) {
+        int number = requestNumber;
+        blockedRequest = null;
+        boolean ready = finishAll(reason, wait);
+        if (number != requestNumber) {
             return false;
         }
         if (ready) {
             return true;
         }
-        if (!menu.isDone() && !menu.isExiting()) {
-            menu.blockedRequest = request;
-            menu.requestNumber++;
+        if (current != null && !current.isExiting()) {
+            blockedRequest = request;
+            requestNumber++;
         }
         return false;
     }
 
-    /** Some menus render items, and there are no models until loading is done. */
+    /**
+     * Some menus render items, and there are no models until loading is done. During a repeat ModernFix can't load the
+     * old ones either, their resource packs are closed.
+     */
     public static boolean isLoading() {
         return current != null;
+    }
+
+    public static boolean isMenuOpen() {
+        EarlyMenu menu = current;
+        return menu != null && menu.menuReady.isDone();
     }
 
     /** False for everything that belongs to loading itself, mods keep some of what they get there. */
@@ -409,15 +505,29 @@ public final class EarlyMenu {
     }
 
     /**
-     * Shows the loading screen until all resources are loaded. False if that isn't possible now: it failed and the game
-     * is reloading without the broken resource packs, or this is called from a step of loading itself.
+     * Shows the loading screen until another reload can start. False if it has to wait: loading failed and the game is
+     * reloading without the broken resource packs, or this is called from a step of loading itself.
      */
-    public static boolean finish(String reason) {
-        return finish(reason, EarlyMenu::waitWithLoadingScreen);
+    public static boolean finishForReload() {
+        if (current != null && current.running) {
+            return false;
+        }
+        return finishAll("a reload", EarlyMenu::waitWithLoadingScreen);
+    }
+
+    private static boolean finishAll(String reason, Consumer<EarlyMenu> wait) {
+        boolean ready = finish(reason, wait);
+        if (ready && Minecraft.getInstance().isSameThread() && canRepeat() && game().swiftboot$startWaitingReload()) {
+            return finish(reason, wait);
+        }
+        return ready;
     }
 
     /** For things a mod's menu uses while drawing, when no other frame can start. */
     public static void finishWhileDrawing(String reason) {
+        if (current != null && current.isRepeat) {
+            return;
+        }
         if (current != null && Minecraft.getInstance().isSameThread()) {
             StepFrames.abortFrame();
         }
@@ -437,6 +547,10 @@ public final class EarlyMenu {
         }
         if (menu.isExiting()) {
             return false;
+        }
+        if (menu.all == null) {
+            // the repeat is just being requested
+            return true;
         }
         if (menu.running) {
             return menu.loaded && menu.failure == null;
@@ -460,6 +574,28 @@ public final class EarlyMenu {
         }
         LOGGER.info("Finished loading resources in {} ms for {}", (System.nanoTime() - start) / 1_000_000, reason);
         return !menu.isExiting() && (menu.failure == null || menu.recovered);
+    }
+
+    // mods queue tasks that open their own screen if the menu is still showing
+    private void waitWithoutMenu() {
+        Minecraft minecraft = Minecraft.getInstance();
+        Screen menu = minecraft.screen;
+        Screen blank = new BlankScreen();
+        minecraft.screen = blank;
+        int width = minecraft.getWindow().getGuiScaledWidth();
+        int height = minecraft.getWindow().getGuiScaledHeight();
+        try {
+            waitWithLoadingScreen();
+        } finally {
+            if (minecraft.screen == blank) {
+                minecraft.screen = menu;
+                int newWidth = minecraft.getWindow().getGuiScaledWidth();
+                int newHeight = minecraft.getWindow().getGuiScaledHeight();
+                if (menu != null && (newWidth != width || newHeight != height)) {
+                    menu.resize(minecraft, newWidth, newHeight);
+                }
+            }
+        }
     }
 
     // without new frames Windows would call the game unresponsive
@@ -533,8 +669,9 @@ public final class EarlyMenu {
         }
         if (failure != null && !recovering) {
             recovering = true;
-            // the rest waits until the game has recovered
-            callbacks.finish(Optional.of(failure));
+            // The rest waits until the game has recovered. Vanilla skips the second attempt if a reload is already
+            // waiting, so that one comes after it.
+            game().swiftboot$withoutWaitingReload(() -> callbacks.finish(Optional.of(failure)));
             return;
         }
         if (failure != null && !recovered) {
@@ -545,12 +682,29 @@ public final class EarlyMenu {
         postponed.forEach(Runnable::run);
         measurePause();
         LOGGER.info("Longest pause of the menu while loading: {} ms", longestPause / 1_000_000);
+        repeatNext = !isRepeat && game().swiftboot$isReloadWaiting();
         current = null;
         crashMarker.accept(false);
         LOGGER.info("Finished loading");
+        if (isRepeat) {
+            // the loading screen does this
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.screen != null) {
+                minecraft.screen.init(minecraft, minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
+            }
+        }
         StartProgress.loaded();
-        if (blockedRequest != null && !isExiting()) {
-            blockedRequest.run();
+        // the repeat runs it otherwise
+        if (!isExiting() && !repeatNext) {
+            runBlockedRequest();
+        }
+    }
+
+    private static void runBlockedRequest() {
+        Runnable request = blockedRequest;
+        blockedRequest = null;
+        if (request != null) {
+            request.run();
         }
     }
 

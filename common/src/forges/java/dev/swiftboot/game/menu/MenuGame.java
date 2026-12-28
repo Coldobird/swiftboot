@@ -12,6 +12,15 @@ public interface MenuGame {
 
     void swiftboot$runFrame();
 
+    /** Vanilla handles a reload differently if another one is waiting, so that one is hidden meanwhile. */
+    void swiftboot$withoutWaitingReload(Runnable work);
+
+    /** True if a reload was requested during the current one. */
+    boolean swiftboot$isReloadWaiting();
+
+    /** Starts that reload. False if there is none. */
+    boolean swiftboot$startWaitingReload();
+
     /** Cleans up after an error in the middle of a frame. */
     void swiftboot$dropFrame();
 
