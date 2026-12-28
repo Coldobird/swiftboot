@@ -25,17 +25,17 @@ public final class Agent {
 
     public static void agentmain(String arguments, Instrumentation instrumentation) {
         // patched classes are in other class loaders, so only JDK types can be used here
-        System.getProperties().put(ModuleResolverPatch.HOOK, (BiConsumer<Map<Object, Set<Object>>, Map<Object, Set<Object>>>) ReadsClosure::close);
+        Hooks.put(ModuleResolverPatch.HOOK, (BiConsumer<Map<Object, Set<Object>>, Map<Object, Set<Object>>>) ReadsClosure::close);
         Hooks.register(ModuleExportsPatch.HOOK, ExportConflicts::unchecked);
         MixinConfigIndex mixins = new MixinConfigIndex();
-        System.getProperties().put(MixinConfigsPatch.HOOK, (BiFunction<List<?>, String, List<?>>) mixins::relevant);
-        System.getProperties().put(Hooks.NO_MIXINS, (Predicate<String>) mixins::isUnaffected);
+        Hooks.put(MixinConfigsPatch.HOOK, (BiFunction<List<?>, String, List<?>>) mixins::relevant);
+        Hooks.put(Hooks.NO_MIXINS, (Predicate<String>) mixins::isUnaffected);
         LoaderPatches.registerHooks();
         ClassFileTransformer transformer = transformer();
         instrumentation.addTransformer(transformer, true);
         // an attached transformer makes the JVM copy every loaded class, so the game detaches it once the last
         // patched class is loaded
-        System.getProperties().put(Hooks.DETACH, (Runnable) () -> instrumentation.removeTransformer(transformer));
+        Hooks.put(Hooks.DETACH, (Runnable) () -> instrumentation.removeTransformer(transformer));
         for (Class<?> type : instrumentation.getAllLoadedClasses()) {
             if (patchedClasses().contains(type.getName().replace('.', '/'))) {
                 try {

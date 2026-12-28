@@ -35,8 +35,8 @@ final class BytecodeChecks {
                 disabledFlag.set(false);
                 System.out.println("[Swiftboot] Mods unchanged since the last launch, skipping bytecode verification");
             }
-            System.getProperties().put(Hooks.MENU_SHOWN, (Runnable) this::menuShown);
-            System.getProperties().put(Hooks.LOADED, (Runnable) () -> loaded(installed));
+            Hooks.put(Hooks.MENU_SHOWN, (Runnable) this::menuShown);
+            Hooks.put(Hooks.LOADED, (Runnable) () -> loaded(installed));
         } catch (Throwable e) {
             System.err.println("[Swiftboot] Could not skip bytecode verification: " + e);
         }

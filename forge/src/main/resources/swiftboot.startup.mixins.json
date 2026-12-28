@@ -12,6 +12,9 @@
     "StateDefinitionMixin",
     "VoxelShapeMixin"
   ],
+  "client": [
+    "KeyMappingMixin"
+  ],
   "injectors": {
     "defaultRequire": 0
   }

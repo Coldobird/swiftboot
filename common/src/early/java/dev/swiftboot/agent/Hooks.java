@@ -4,8 +4,8 @@ import java.util.function.Function;
 
 /**
  * System property names under which patched classes and the game mod find our functions. System properties are visible
- * from every class loader, but signatures can only use JDK types. The game mod can't see this class, so it repeats the
- * names it needs.
+ * from every class loader, but signatures can only use JDK types. {@link HookProperties} keeps them out of listings. On
+ * NeoForge and Forge the game mod can't see this class, so it repeats the names it needs.
  */
 public final class Hooks {
     /** {@code Path -> FileSystem}, opens a zip for SecureJarHandler */
@@ -99,6 +99,11 @@ public final class Hooks {
     }
 
     public static <A> void register(String name, Function<A, ?> function) {
-        System.getProperties().put(name, function);
+        put(name, function);
+    }
+
+    public static void put(String name, Object hook) {
+        HookProperties.install();
+        System.getProperties().put(name, hook);
     }
 }

@@ -47,6 +47,7 @@ public final class SettingsTest {
         new Settings(file).openToGame();
         Predicate<String> isOn = (Predicate<String>) System.getProperties().get(Hooks.IS_SETTING_ON);
         BiConsumer<String, Boolean> change = (BiConsumer<String, Boolean>) System.getProperties().get(Hooks.CHANGE_SETTING);
+        check(System.getProperties().values().stream().allMatch(String.class::isInstance), "mods that list the system properties only find strings");
         check(!isOn.test("skipRepeatedCodeChecks"), "the game sees the setting");
         change.accept("skipRepeatedCodeChecks", true);
         change.accept("showMenuEarly", false);

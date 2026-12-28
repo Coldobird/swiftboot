@@ -57,8 +57,8 @@ final class LoaderPatches {
     }
 
     static void registerHooks() {
-        System.getProperties().put(AccessListPatch.HOOK, new AccessTargets());
-        System.getProperties().put(CpuLoadPatch.HOOK, new CpuLoadPatch.CpuLoad());
+        Hooks.put(AccessListPatch.HOOK, new AccessTargets());
+        Hooks.put(CpuLoadPatch.HOOK, new CpuLoadPatch.CpuLoad());
     }
 
     private static Patch openMod(String method) {

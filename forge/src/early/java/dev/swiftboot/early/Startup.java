@@ -64,7 +64,7 @@ final class Startup {
         LaunchHooks.optional(Hooks.STORE_SCAN, scans::store);
         LaunchHooks.optional(Hooks.SCAN_FINISHED, this::scanFinished);
         try {
-            System.getProperties().put(Hooks.RESOURCE_INDEX, new ResourceIndex());
+            Hooks.put(Hooks.RESOURCE_INDEX, new ResourceIndex());
         } catch (ReflectiveOperationException | RuntimeException error) {
             System.err.println("[Swiftboot] Could not index mod resources: " + error);
         }
@@ -76,7 +76,7 @@ final class Startup {
             System.err.println("[Swiftboot] Could not set up fast package listing: " + error);
         }
         try {
-            System.getProperties().put(Hooks.MAY_EXIST, (Predicate<Path>) new ExistsCheck()::mayExist);
+            Hooks.put(Hooks.MAY_EXIST, (Predicate<Path>) new ExistsCheck()::mayExist);
         } catch (ReflectiveOperationException | RuntimeException error) {
             System.err.println("[Swiftboot] Could not set up fast file checks: " + error);
         }

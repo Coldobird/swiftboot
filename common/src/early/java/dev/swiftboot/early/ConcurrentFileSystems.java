@@ -28,7 +28,7 @@ final class ConcurrentFileSystems {
                 }
             }
         }
-        System.getProperties().put(Hooks.CONCURRENT_MAPS, true);
+        Hooks.put(Hooks.CONCURRENT_MAPS, true);
     }
 
     private static Field mapField(Class<?> provider) throws NoSuchFieldException {

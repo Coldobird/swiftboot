@@ -9,15 +9,15 @@ import net.minecraft.server.packs.resources.PreparableReloadListener;
 /** Mods with their own menu can need the resources they load themselves. */
 final class MenuMods {
     // Other mods build their screens with owo. Connector Extras creates all of them once when the menu opens, and owo
-    // shows an error over the menu if their layouts are missing.
-    private static final String SCREEN_LIBRARY = "owo";
+    // shows an error over the menu if their layouts are missing. FancyMenu draws the pack's own menu.
+    private static final Set<String> SCREEN_LIBRARIES = Set.of("owo", "fancymenu");
 
     private final Set<String> withTitleScreen = InstalledMods.modulesWithTitleScreen();
     private final Set<Module> deferred = new HashSet<>();
 
     boolean isNeeded(PreparableReloadListener listener) {
         String mod = listener.getClass().getModule().getName();
-        return withTitleScreen.contains(mod) || SCREEN_LIBRARY.equals(mod);
+        return withTitleScreen.contains(mod) || SCREEN_LIBRARIES.contains(mod);
     }
 
     void addDeferred(PreparableReloadListener listener) {

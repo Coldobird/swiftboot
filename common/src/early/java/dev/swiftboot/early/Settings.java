@@ -64,8 +64,8 @@ final class Settings {
 
     /** Lets the game read the settings, and its settings screen change them. */
     void openToGame() {
-        System.getProperties().put(Hooks.IS_SETTING_ON, (Predicate<String>) this::isOn);
-        System.getProperties().put(Hooks.CHANGE_SETTING, (BiConsumer<String, Boolean>) this::change);
+        Hooks.put(Hooks.IS_SETTING_ON, (Predicate<String>) this::isOn);
+        Hooks.put(Hooks.CHANGE_SETTING, (BiConsumer<String, Boolean>) this::change);
     }
 
     private boolean isOn(String name) {

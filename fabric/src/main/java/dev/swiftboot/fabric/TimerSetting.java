@@ -1,5 +1,6 @@
 package dev.swiftboot.fabric;
 
+import dev.swiftboot.agent.Hooks;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Files;
@@ -29,6 +30,6 @@ final class TimerSetting {
             System.err.println("[Swiftboot] Could not read the settings, using defaults: " + e);
         }
         boolean on = values.getProperty(NAME, "false").trim().equalsIgnoreCase("true");
-        System.getProperties().put("swiftboot.isSettingOn", (Predicate<String>) name -> on && name.equals(NAME));
+        Hooks.put(Hooks.IS_SETTING_ON, (Predicate<String>) name -> on && name.equals(NAME));
     }
 }

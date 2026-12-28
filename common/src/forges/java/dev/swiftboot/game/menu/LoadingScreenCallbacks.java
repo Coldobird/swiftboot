@@ -6,6 +6,7 @@ import java.lang.reflect.ParameterizedType;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.screens.Overlay;
+import net.minecraft.server.packs.resources.ReloadInstance;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -45,6 +46,36 @@ final class LoadingScreenCallbacks {
                 }
             }
         }
+    }
+
+    /** Takes the callback and the reload out of a loading screen that won't show. Null if it has no such fields. */
+    @SuppressWarnings("unchecked")
+    ReloadInstance take(Overlay overlay) {
+        Consumer<Optional<Throwable>> callback = null;
+        ReloadInstance reload = null;
+        for (Class<?> type = overlay.getClass(); type != Overlay.class; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers())) {
+                    continue;
+                }
+                try {
+                    if (callback == null && field.getType() == Consumer.class && isCompletion(field)) {
+                        field.setAccessible(true);
+                        callback = (Consumer<Optional<Throwable>>) field.get(overlay);
+                    } else if (reload == null && field.getType() == ReloadInstance.class) {
+                        field.setAccessible(true);
+                        reload = (ReloadInstance) field.get(overlay);
+                    }
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    LOGGER.warn("Can't read {}", overlay.getClass().getName(), e);
+                }
+            }
+        }
+        if (callback == null || reload == null) {
+            return null;
+        }
+        wrapped = callback;
+        return reload;
     }
 
     @SuppressWarnings("unchecked")

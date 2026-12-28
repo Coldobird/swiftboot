@@ -9,6 +9,7 @@
     "JourneyMapThemesMixin",
     "KonkreteConfigMixin",
     "KubeJsFilesMixin",
+    "KubeJsPackMixin",
     "KubeJsTexturesMixin",
     "MoonlightColorsMixin",
     "MoonlightModelTextMixin",
