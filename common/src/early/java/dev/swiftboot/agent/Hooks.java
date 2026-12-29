@@ -36,6 +36,8 @@ public final class Hooks {
     public static final String LOAD_SCAN = "swiftboot.loadScan";
     public static final String STORE_SCAN = "swiftboot.storeScan";
     public static final String SCAN_FINISHED = "swiftboot.scanFinished";
+    /** {@code BiFunction<Executor, IModInfo, Executor>}, runs a mod's construction after the mods it requires */
+    public static final String CONSTRUCTION_ORDER = "swiftboot.constructionOrder";
 
     /** {@code String -> String}, changes the line about memory in the loading window */
     public static final String WINDOW_TEXT = "swiftboot.windowText";

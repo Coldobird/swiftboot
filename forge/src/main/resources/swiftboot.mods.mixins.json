@@ -6,6 +6,8 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "swiftboot.refmap.json",
   "mixins": [
+    "Ae2MenuOpenersMixin",
+    "Ae2MenuTypesMixin",
     "EveryCompatBatchesMixin",
     "JanksonMixin",
     "BiomesWeveGoneConfigMixin",
@@ -13,6 +15,7 @@
     "ModernFixFolderMixin",
     "MoonlightColorsMixin",
     "MoonlightModelTextMixin",
+    "RegistrateMixin",
     "TaczCubesMixin",
     "TaczGunPackMixin",
     "XaeroRequestsMixin",

@@ -60,6 +60,7 @@ final class Startup {
         new ClassLoading(cache, installed, workers).begin();
         Hooks.register(Hooks.OPEN_ZIP, ThrowingFunction.unchecked(zips::open));
         Hooks.register(Hooks.MAY_BE_FABRIC, FabricJars::mayBeFabric);
+        Hooks.put(Hooks.CONSTRUCTION_ORDER, new ConstructionOrder());
         LaunchHooks.optional(Hooks.LOAD_SCAN, scans::load);
         LaunchHooks.optional(Hooks.STORE_SCAN, scans::store);
         LaunchHooks.optional(Hooks.SCAN_FINISHED, this::scanFinished);

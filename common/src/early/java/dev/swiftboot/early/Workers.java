@@ -6,7 +6,10 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Idle threads time out. */
+/**
+ * Runs tasks with the context class loader of the thread that starts them. Transformers of other mods can depend on it:
+ * Fallen Lib looks for its own classes there. Idle threads time out.
+ */
 final class Workers implements Executor {
     @FunctionalInterface
     interface Task {
@@ -17,12 +20,10 @@ final class Workers implements Executor {
 
     Workers() {
         int count = Math.max(2, Math.min(6, Runtime.getRuntime().availableProcessors() - 2));
-        ClassLoader context = Thread.currentThread().getContextClassLoader();
         AtomicInteger number = new AtomicInteger();
         threads = new ThreadPoolExecutor(count, count, 2, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), task -> {
             Thread thread = new Thread(task, "swiftboot-" + number.incrementAndGet());
             thread.setDaemon(true);
-            thread.setContextClassLoader(context);
             return thread;
         });
         threads.allowCoreThreadTimeOut(true);
@@ -34,7 +35,9 @@ final class Workers implements Executor {
     }
 
     void start(Task task) {
+        ClassLoader context = Thread.currentThread().getContextClassLoader();
         threads.execute(() -> {
+            Thread.currentThread().setContextClassLoader(context);
             try {
                 task.run();
             } catch (Throwable error) {

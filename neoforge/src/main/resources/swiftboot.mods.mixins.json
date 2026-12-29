@@ -4,6 +4,8 @@
   "plugin": "dev.swiftboot.game.InstalledTargets",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "Ae2MenuOpenersMixin",
+    "Ae2MenuTypesMixin",
     "BiomesWeveGoneConfigMixin",
     "IntegratedScriptingMixin",
     "JourneyMapThemesMixin",
