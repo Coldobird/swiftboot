@@ -5,9 +5,11 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "ConnectScreenMixin",
+    "CreateWorldScreenMixin",
     "EntityRenderDispatcherMixin",
     "EntityRenderersMixin",
     "FancyMenuLayoutsMixin",
+    "FilePackResourcesMixin",
     "FlywheelModelsMixin",
     "GuiGraphicsMixin",
     "IrisMixin",
@@ -22,6 +24,7 @@
     "TaczModelsMixin",
     "TextureAtlasMixin",
     "TextureManagerMixin",
+    "WorldListEntryMixin",
     "WorldOpenFlowsMixin"
   ],
   "injectors": {

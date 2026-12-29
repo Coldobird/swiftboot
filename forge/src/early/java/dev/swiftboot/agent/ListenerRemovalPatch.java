@@ -15,12 +15,12 @@ final class ListenerRemovalPatch implements Patch {
     @Override
     public boolean apply(ClassNode node) {
         MethodNode remove = HookCode.method(node, "unregister", "(Lnet/minecraftforge/eventbus/api/IEventListener;)V");
-        if (remove != null && hasField(node, "priorities", "[L" + LISTS + ";")) {
+        if (remove != null && HookCode.hasField(node, "priorities", "[L" + LISTS + ";")) {
             return true;
         }
         MethodNode rebuild = HookCode.method(node, "forceRebuild", "()V");
         if (remove == null || rebuild == null || !usesStream(remove)
-            || !hasField(node, "priorities", "L" + LISTS + ";") || !hasField(node, "writeLock", "L" + LOCK + ";")) {
+            || !HookCode.hasField(node, "priorities", "L" + LISTS + ";") || !HookCode.hasField(node, "writeLock", "L" + LOCK + ";")) {
             return false;
         }
         int index = 2;
@@ -100,10 +100,6 @@ final class ListenerRemovalPatch implements Patch {
         code.add(new VarInsnNode(ALOAD, 0));
         code.add(new FieldInsnNode(GETFIELD, node.name, name, "L" + type + ";"));
         return code;
-    }
-
-    private static boolean hasField(ClassNode node, String name, String descriptor) {
-        return node.fields.stream().anyMatch(field -> field.name.equals(name) && field.desc.equals(descriptor));
     }
 
     private static boolean usesStream(MethodNode method) {

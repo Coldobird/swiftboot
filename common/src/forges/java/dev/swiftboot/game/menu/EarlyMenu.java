@@ -2,9 +2,11 @@ package dev.swiftboot.game.menu;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -18,6 +20,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ReloadInstance;
 import org.slf4j.Logger;
@@ -60,6 +63,7 @@ public final class EarlyMenu {
     private final Queue<Runnable> steps = new ArrayDeque<>();
     // callbacks from other mods that expect everything to be loaded
     private final List<Runnable> postponed = new ArrayList<>();
+    private final Set<PackResources> keptOpen = new HashSet<>();
     private Runnable finishReload = () -> { };
     private final LoadingScreenCallbacks callbacks = new LoadingScreenCallbacks(this::endLoadingScreen);
     private final MenuMods menuMods = new MenuMods();
@@ -287,6 +291,19 @@ public final class EarlyMenu {
         return true;
     }
 
+    /** The menu's listeners finish while others still read the resource packs, in vanilla all of them are done by then. */
+    public static boolean postponeClose(PackResources pack) {
+        if (current == null || current.isRepeat || current.loaded || !Minecraft.getInstance().isSameThread()) {
+            return false;
+        }
+        // mods can close a pack once per file they read
+        if (current.keptOpen.add(pack)) {
+            LOGGER.debug("Resource pack {} stays open until loading is done", pack.packId());
+            postpone(pack::close);
+        }
+        return true;
+    }
+
     /** Like {@link #postpone}, but if loading fails, the reload that follows does this instead. */
     public static boolean postponeFinish(Runnable work) {
         if (current == null) {
@@ -445,6 +462,11 @@ public final class EarlyMenu {
      */
     public static boolean finishFor(String reason, Runnable request) {
         return finishFor(reason, request, EarlyMenu::waitWithLoadingScreen);
+    }
+
+    /** Like {@link #finishFor}. Without any worlds, the world list asks for this before it has its widgets, so no menu is drawn. */
+    public static boolean finishForNewWorld(Runnable request) {
+        return finishFor("a new world", request, EarlyMenu::waitWithoutMenu);
     }
 
     private static boolean finishFor(String reason, Runnable request, Consumer<EarlyMenu> wait) {

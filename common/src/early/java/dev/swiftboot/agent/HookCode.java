@@ -151,4 +151,8 @@ final class HookCode {
         }
         return null;
     }
+
+    static boolean hasField(ClassNode node, String name, String desc) {
+        return node.fields.stream().anyMatch(field -> field.name.equals(name) && field.desc.equals(desc));
+    }
 }

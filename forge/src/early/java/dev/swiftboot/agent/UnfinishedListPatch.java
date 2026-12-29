@@ -14,7 +14,7 @@ final class UnfinishedListPatch implements Patch {
     @Override
     public boolean apply(ClassNode node) {
         MethodNode unregister = HookCode.method(node, "unregister", "(ILnet/minecraftforge/eventbus/api/IEventListener;)V");
-        if (unregister == null || node.fields.stream().noneMatch(field -> field.name.equals("lists") && field.desc.equals(LISTS))) {
+        if (unregister == null || !HookCode.hasField(node, "lists", LISTS)) {
             return false;
         }
         LabelNode hasRoom = new LabelNode();
