@@ -7,7 +7,9 @@
   "refmap": "swiftboot.refmap.json",
   "client": [
     "AlexsMobsModelsMixin",
+    "AwaitModSetupMixin",
     "CableTiersModelsMixin",
+    "ClientModLoaderMixin",
     "ContinuityModelsMixin",
     "EmulatedModelRegistryMixin",
     "FilePackResourcesMixin",

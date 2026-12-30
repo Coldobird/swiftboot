@@ -74,7 +74,7 @@ final class Startup {
         if (settings.showsMenuEarly()) {
             new EarlyMenuSafety(cache.resolve("early-menu-unfinished.txt"), installed).begin();
         }
-        new ClassLoading(cache, installed, workers).begin();
+        new ClassLoading(cache, installed, workers).begin(settings.usesDll());
         registerHooks();
         voxy.prepare(workers);
         scans.prepare(workers);

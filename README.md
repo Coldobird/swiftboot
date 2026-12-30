@@ -75,15 +75,26 @@ You can remove Swiftboot at any time without affecting your worlds.
 
 **Internet access.** If you use Xaero's maps, Swiftboot downloads their version and supporter lists from `data.chocolateminecraft.com` earlier than usual. It skips this if you've disabled internet access in Xaero's settings. Swiftboot makes no other internet requests.
 
+## Code signing policy
+
+**Status.** The Windows DLL, `swiftboot_native.dll`, isn't signed yet. I plan to apply to SignPath Foundation, which signs open source projects for free. Once it signs the DLL, this applies:
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org)
+
+**Builds and approval.** [GitHub Actions](https://github.com/Coldobird/swiftboot/blob/main/.github/workflows/build.yml) builds the DLL from source for each release. [Coldobird](https://github.com/Coldobird) is the only committer, reviewer and approver, and will approve each signing by hand.
+
+**Privacy.** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it, with one exception. If you use Xaero's maps, Swiftboot downloads their version and supporter lists from `data.chocolateminecraft.com` earlier than usual, unless you've disabled internet access in Xaero's settings.
+
 ## Settings
 
 <details>
 <summary>Startup settings</summary>
 
-On NeoForge and Forge, open the mod list in Minecraft, pick Swiftboot and click **Config**, or edit `config/swiftboot.properties`. On Fabric, edit the file; it only has `showStartTimer`. Changes apply the next time you start Minecraft.
+On NeoForge and Forge, open the mod list in Minecraft, pick Swiftboot and click **Config**, or edit `config/swiftboot.properties`. On Fabric, edit the file; it only has `useWindowsDll` and `showStartTimer`. Changes apply the next time you start Minecraft.
 
 - `skipRepeatedCodeChecks=true` skips Java's mod code verification until the main menu if you've already launched Minecraft once with the same mods. Set it to `false` to verify on every launch.
 - `showMenuEarly=true` shows the main menu while textures and models are still loading. If you join a world right away, that takes 5 to 9 seconds longer. If the game crashes while loading, the menu waits for everything again until you change your mods. Set it to `false` to always wait.
+- `useWindowsDll=true` uses the DLL described under [Compatibility](#compatibility). Set it to `false` if Minecraft crashes right after you start it. Everything else in Swiftboot still works.
 - `showStartTimer=true` shows how long the start has taken so far on the loading screen, and the total in the main menu for 15 seconds. It's off by default and counts from when Java started.
 
 </details>

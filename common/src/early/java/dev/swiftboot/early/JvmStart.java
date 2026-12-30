@@ -18,7 +18,9 @@ public final class JvmStart {
         if (Startup.isDisabled() || !Files.isDirectory(game.resolve("mods"))) {
             return;
         }
-        NativeCode.beginEarly(Startup.cacheIn(game));
+        if (new Settings(game.resolve("config/swiftboot.properties")).usesDll()) {
+            NativeCode.beginEarly(Startup.cacheIn(game));
+        }
         try {
             ConcurrentFileSystems.enable();
             Agent.beforeModLoader(instrumentation);

@@ -38,7 +38,7 @@ public final class SettingsTest {
 
     private void checkDefaults(String when) {
         Settings settings = new Settings(file);
-        check(settings.skipsRepeatedCodeChecks() && settings.showsMenuEarly() && !settings.showsTimer(), "defaults " + when);
+        check(settings.skipsRepeatedCodeChecks() && settings.showsMenuEarly() && settings.usesDll() && !settings.showsTimer(), "defaults " + when);
     }
 
     @SuppressWarnings("unchecked")
@@ -51,10 +51,11 @@ public final class SettingsTest {
         check(!isOn.test("skipRepeatedCodeChecks"), "the game sees the setting");
         change.accept("skipRepeatedCodeChecks", true);
         change.accept("showMenuEarly", false);
+        change.accept("useWindowsDll", false);
         change.accept("showStartTimer", true);
-        check(isOn.test("skipRepeatedCodeChecks") && !isOn.test("showMenuEarly") && isOn.test("showStartTimer"), "the game sees its changes");
+        check(isOn.test("skipRepeatedCodeChecks") && !isOn.test("showMenuEarly") && !isOn.test("useWindowsDll") && isOn.test("showStartTimer"), "the game sees its changes");
         Settings next = new Settings(file);
-        check(next.skipsRepeatedCodeChecks() && !next.showsMenuEarly() && next.showsTimer(), "changes apply to the next launch");
+        check(next.skipsRepeatedCodeChecks() && !next.showsMenuEarly() && !next.usesDll() && next.showsTimer(), "changes apply to the next launch");
         String text = Files.readString(file);
         check(text.contains("# my note") && text.contains("other=1"), "the rest of the file is kept");
     }

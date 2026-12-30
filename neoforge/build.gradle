@@ -34,7 +34,7 @@ sourceSets {
 }
 
 neoForge {
-    version = '21.1.268'
+    version = '21.1.269'
     addModdingDependenciesTo sourceSets.early
     addModdingDependenciesTo sourceSets.test
     mods { swiftboot { sourceSet sourceSets.main } }

@@ -23,6 +23,7 @@
     "AthenaModelsMixin",
     "CollapsibleGroupsFilesMixin",
     "DrippyFontsMixin",
+    "FancyMenuPreloadMixin",
     "MinecraftFonts",
     "OracleIndexMixin",
     "WeepingAngelsMixin"

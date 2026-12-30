@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
  * checks in parallel.
  */
 @Pseudo
-@Mixin(targets = "dev.latvian.mods.kubejs.script.data.KubeFileResourcePack", remap = false)
+@Mixin(targets = {"dev.latvian.mods.kubejs.script.data.KubeFileResourcePack", "dev.latvian.mods.kubejs.script.data.GeneratedResourcePack"}, remap = false)
 abstract class KubeJsFilesMixin {
     // set once our listing ran; if only the filter redirects applied, the original checks stay
     @Unique
@@ -31,9 +31,20 @@ abstract class KubeJsFilesMixin {
     @Unique
     private static final Set<Path> SWIFTBOOT$READABLE = ConcurrentHashMap.newKeySet();
 
-    @Redirect(method = {"tryWalk", "getGenerated"}, at = @At(value = "INVOKE",
+    @Redirect(method = "tryWalk", at = @At(value = "INVOKE",
         target = "Ljava/nio/file/Files;walk(Ljava/nio/file/Path;[Ljava/nio/file/FileVisitOption;)Ljava/util/stream/Stream;"))
-    private static Stream<Path> swiftboot$listFiles(Path folder, FileVisitOption[] options) throws IOException {
+    private static Stream<Path> swiftboot$listFilesToScan(Path folder, FileVisitOption[] options) throws IOException {
+        return swiftboot$listFiles(folder);
+    }
+
+    @Redirect(method = "getGenerated", at = @At(value = "INVOKE",
+        target = "Ljava/nio/file/Files;walk(Ljava/nio/file/Path;[Ljava/nio/file/FileVisitOption;)Ljava/util/stream/Stream;"))
+    private Stream<Path> swiftboot$listFilesOfPack(Path folder, FileVisitOption[] options) throws IOException {
+        return swiftboot$listFiles(folder);
+    }
+
+    @Unique
+    private static Stream<Path> swiftboot$listFiles(Path folder) throws IOException {
         Stream<Path> files = ListedFiles.below(folder).parallelStream().filter(file -> swiftboot$isReadable(file)).toList().stream();
         swiftboot$checked = true;
         return files;

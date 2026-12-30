@@ -9,8 +9,12 @@ use std::sync::atomic::{
     AtomicBool, AtomicUsize,
     Ordering::{Relaxed, SeqCst},
 };
+use std::sync::mpsc::{channel, Receiver};
 use std::thread;
 use std::time::Duration;
+
+/// How long a thread that still waits for the event can be held up.
+const LONGEST_PAUSE: Duration = Duration::from_millis(500);
 
 #[derive(Clone, Copy)]
 pub enum Refusal {
@@ -19,6 +23,7 @@ pub enum Refusal {
     MissingImport = 3,
     UnknownCode = 4,
     Protected = 5,
+    NoThread = 6,
 }
 
 type Wait = unsafe extern "system" fn(Handle, u32) -> u32;
@@ -66,6 +71,9 @@ pub fn install() -> Result<(), Refusal> {
     if INSTALLED.swap(true, SeqCst) {
         return Err(Refusal::AlreadyDone);
     }
+    // before the swap, which can't be undone if there is no thread for this
+    let (start, started) = channel();
+    thread::Builder::new().spawn(|| keep_admitting(started)).map_err(|_| Refusal::NoThread)?;
     WAIT.store(waiting.get(), SeqCst);
     SIGNAL.store(signalling.get(), SeqCst);
     EVENT.store(event as usize, SeqCst);
@@ -82,16 +90,21 @@ pub fn install() -> Result<(), Refusal> {
         }
         admit_old_waiters(event);
     }
-    // A thread may have been about to wait for the event when the functions were swapped.
-    let event = event as usize;
-    thread::spawn(move || {
-        for pause in [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 30000, 60000] {
-            thread::sleep(Duration::from_millis(pause));
-            LOCK.acquire();
-            unsafe { admit_old_waiters(event as Handle) };
-        }
-    });
+    let _ = start.send(event as usize);
     Ok(())
+}
+
+/// A thread may have been about to wait for the event when the functions were swapped. Windows can't tell when the last one
+/// got there, so this never stops. Ends right away if nothing is sent.
+fn keep_admitting(started: Receiver<usize>) {
+    let Ok(event) = started.recv() else { return };
+    let mut pause = Duration::from_millis(1);
+    loop {
+        thread::sleep(pause);
+        LOCK.acquire();
+        unsafe { admit_old_waiters(event as Handle) };
+        pause = LONGEST_PAUSE.min(pause * 2);
+    }
 }
 
 /// Hands the lock held by the caller to each thread that still waits for the event, one after another, then releases it.
