@@ -22,8 +22,8 @@ final class ClassLoading {
         this.workers = workers;
     }
 
-    void begin() {
-        if (NativeCode.install(cache)) {
+    void begin(boolean useDll) {
+        if (useDll && NativeCode.install(cache)) {
             onClient = this::beginClient;
         }
         MetaspaceTuning metaspace = new MetaspaceTuning();
@@ -79,7 +79,7 @@ final class ClassLoading {
             if (FIRST_CLASSES.contains(name)) {
                 mixins.finish();
             }
-            classes.loaded((ClassLoader) call[0], name);
+            classes.loaded((ClassLoader) call[0], name, (Class<?>) call[4]);
             return null;
         });
         LaunchHooks.whenLoaded(classes::save);

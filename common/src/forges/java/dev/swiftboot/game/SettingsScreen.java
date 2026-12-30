@@ -30,17 +30,19 @@ public class SettingsScreen extends Screen {
 
     @Override
     protected void init() {
-        int top = height / 2 - 5 * SPACING / 2;
+        int top = height / 2 - 3 * SPACING;
         addText(title, top - SPACING);
         addSetting("showMenuEarly", "Show menu early", top,
             "Shows the main menu while textures and models are still loading. If you join a world right away, that takes a few seconds longer.");
         addSetting("skipRepeatedCodeChecks", "Skip repeated code checks", top + SPACING,
             "Java checks the code of every mod at each start. This skips the checks if the same mods have already started once.");
-        addSetting("showStartTimer", "Show start timer", top + 2 * SPACING,
+        addSetting("useWindowsDll", "Use Windows DLL", top + 2 * SPACING,
+            "A small Windows file that helps Java read files and hand out memory faster. Without it, big modpacks take about 10 seconds longer to start. Turn it off if Minecraft crashes right after you start it.");
+        addSetting("showStartTimer", "Show start timer", top + 3 * SPACING,
             "Shows how long the start has taken so far, and the total in the main menu.");
-        addText(Component.literal("Changes apply the next time you start Minecraft."), top + 3 * SPACING);
+        addText(Component.literal("Changes apply the next time you start Minecraft."), top + 4 * SPACING);
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-            .bounds((width - WIDTH) / 2, top + 4 * SPACING + HEIGHT / 2, WIDTH, HEIGHT).build());
+            .bounds((width - WIDTH) / 2, top + 5 * SPACING + HEIGHT / 2, WIDTH, HEIGHT).build());
     }
 
     private void addText(Component text, int y) {

@@ -17,15 +17,20 @@ final class ClassPreloader {
     private final Collection<String> loaded = new ConcurrentLinkedQueue<>();
     private final AtomicBoolean started = new AtomicBoolean();
     private volatile boolean recording = true;
+    private volatile MovedClasses moved;
 
     ClassPreloader(CachedList cache, Predicate<String> unchanged) {
         this.cache = cache;
         this.unchanged = unchanged;
     }
 
-    void loaded(ClassLoader loader, String name) {
+    /** @param type null if the loader didn't find the class */
+    void loaded(ClassLoader loader, String name, Class<?> type) {
         if (recording) {
             loaded.add(name);
+            if (moved != null && type != null) {
+                moved.loaded(type);
+            }
         }
         if (ClassLoading.FIRST_CLASSES.contains(name) && started.compareAndSet(false, true)) {
             begin(loader);
@@ -33,20 +38,22 @@ final class ClassPreloader {
     }
 
     private void begin(ClassLoader loader) {
-        List<String> recorded = cache.read();
-        if (recorded.isEmpty()) {
-            return;
-        }
-        recording = false;
-        List<String> names;
+        OwnPackages packages;
         try {
-            // The Impossible Library moves its classes from a parent loader to this one while we run. Loaded too early,
-            // they stay in the parent and can't find the game.
-            names = recorded.stream().filter(new OwnPackages(loader)::contain).toList();
+            packages = new OwnPackages(loader);
         } catch (ReflectiveOperationException | RuntimeException error) {
+            recording = false;
             System.err.println("[Swiftboot] Could not load classes early: " + error);
             return;
         }
+        List<String> recorded = cache.read();
+        if (recorded.isEmpty()) {
+            moved = new MovedClasses(loader, packages);
+            return;
+        }
+        recording = false;
+        // also has classes of parent loaders
+        List<String> names = recorded.stream().filter(packages::contain).toList();
         // transforming is single-threaded, and more threads waiting for it would only slow the game down
         List<String> changed = names.stream().filter(name -> !unchanged.test(name)).toList();
         List<String> others = names.stream().filter(unchanged).toList();
@@ -86,7 +93,7 @@ final class ClassPreloader {
         if (recording) {
             recording = false;
             try {
-                cache.write(loaded);
+                cache.write(loaded.stream().filter(name -> !moved.contain(name)).toList());
             } catch (IOException e) {
                 System.err.println("[Swiftboot] Could not save the class list: " + e);
             }

@@ -12,6 +12,7 @@
     "JanksonMixin",
     "BiomesWeveGoneConfigMixin",
     "JourneyMapThemesMixin",
+    "KubeJsFilesMixin",
     "ModernFixFolderMixin",
     "MoonlightColorsMixin",
     "MoonlightModelTextMixin",
@@ -23,8 +24,11 @@
     "ZetaEventBusMixin"
   ],
   "client": [
+    "DrippyFontsMixin",
     "EpicFightAnimationsMixin",
-    "EpicFightHashMixin"
+    "EpicFightHashMixin",
+    "FancyMenuPreloadMixin",
+    "MinecraftFonts"
   ],
   "injectors": {
     "defaultRequire": 0

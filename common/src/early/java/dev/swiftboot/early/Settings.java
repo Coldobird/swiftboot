@@ -17,7 +17,8 @@ final class Settings {
     private static final String SKIP_CHECKS = "skipRepeatedCodeChecks";
     private static final String EARLY_MENU = "showMenuEarly";
     private static final String TIMER = "showStartTimer";
-    private static final Set<String> ON_BY_DEFAULT = Set.of(SKIP_CHECKS, EARLY_MENU);
+    private static final String DLL = "useWindowsDll";
+    private static final Set<String> ON_BY_DEFAULT = Set.of(SKIP_CHECKS, EARLY_MENU, DLL);
     private static final String NEW_FILE = """
         # Java checks the code of every mod at each start. When the same mods have already
         # started once, Swiftboot skips these checks until the menu shows.
@@ -28,6 +29,10 @@ final class Settings {
         # while loading, the menu waits for everything again until you change your mods.
         # Set this to false to always wait.
         showMenuEarly=true
+
+        # Uses a small DLL that makes Java faster on 64-bit Windows.
+        # Set this to false if Minecraft crashes right after you start it.
+        useWindowsDll=true
 
         # Shows how long the start has taken so far, and the total in the main menu.
         showStartTimer=false
@@ -60,6 +65,10 @@ final class Settings {
 
     boolean skipsRepeatedCodeChecks() {
         return isOn(SKIP_CHECKS);
+    }
+
+    boolean usesDll() {
+        return isOn(DLL);
     }
 
     /** Lets the game read the settings, and its settings screen change them. */

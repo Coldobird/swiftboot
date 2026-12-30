@@ -57,7 +57,7 @@ final class Startup {
         if (settings.showsMenuEarly()) {
             new EarlyMenuSafety(cache.resolve("early-menu-unfinished.txt"), installed).begin();
         }
-        new ClassLoading(cache, installed, workers).begin();
+        new ClassLoading(cache, installed, workers).begin(settings.usesDll());
         Hooks.register(Hooks.OPEN_ZIP, ThrowingFunction.unchecked(zips::open));
         Hooks.register(Hooks.MAY_BE_FABRIC, FabricJars::mayBeFabric);
         Hooks.put(Hooks.CONSTRUCTION_ORDER, new ConstructionOrder());

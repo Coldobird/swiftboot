@@ -5,6 +5,8 @@ import java.io.InputStream;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -43,7 +45,7 @@ final class NestedJars {
     /** {@code call}: JarInJarDependencyLocator.scanMods(List, IDiscoveryPipeline) */
     Object start(Object[] call) throws Exception {
         Loader candidate = new Loader((JarInJarDependencyLocator) call[0], (IDiscoveryPipeline) call[2]);
-        if (candidate.isParallelSafe()) {
+        if (candidate.hasSafeReaders() && candidate.makeThreadSafe()) {
             loader = candidate;
             for (Object mod : (List<?>) call[1]) {
                 workers.execute(() -> prepareJarsIn((IModFile) mod));
@@ -126,7 +128,22 @@ final class NestedJars {
                 MethodType.methodType(Optional.class, IModFile.class, Path.class, IDiscoveryPipeline.class));
         }
 
-        boolean isParallelSafe() throws ReflectiveOperationException {
+        /** FML 4.0.46 and later note the loaded jars in a plain HashMap. False if the locator has state we don't know. */
+        boolean makeThreadSafe() {
+            for (Field field : JarInJarDependencyLocator.class.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers())) {
+                    continue;
+                }
+                if (!field.getName().equals("createdModFiles") || field.getType() != Map.class) {
+                    return false;
+                }
+                // FML holds the lock of a bin while it loads a jar; with many bins, jars rarely wait for each other
+                TrustedLookup.replace(locator, field, new ConcurrentHashMap<>(1024));
+            }
+            return true;
+        }
+
+        boolean hasSafeReaders() throws ReflectiveOperationException {
             MethodHandles.Lookup lookup = TrustedLookup.get();
             try {
                 Object discoverer = lookup.unreflectGetter(pipeline.getClass().getDeclaredField("this$0")).invoke(pipeline);
