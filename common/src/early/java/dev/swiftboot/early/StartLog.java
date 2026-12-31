@@ -89,8 +89,15 @@ public final class StartLog {
         }
         Files.move(current, unfinished, StandardCopyOption.REPLACE_EXISTING);
         if (crashed) {
-            String details = "\nFrom Java's crash report:\n" + String.join("\n", crash.usefulLines()) + "\n";
-            Files.writeString(unfinished, details, StandardOpenOption.APPEND);
+            Files.writeString(unfinished, "\nFrom Java's crash report:\n" + describe(crash) + "\n", StandardOpenOption.APPEND);
+        }
+    }
+
+    private String describe(CrashReport crash) {
+        try {
+            return String.join("\n", crash.usefulLines());
+        } catch (IOException e) {
+            return "could not read it: " + safe.describe(e);
         }
     }
 
