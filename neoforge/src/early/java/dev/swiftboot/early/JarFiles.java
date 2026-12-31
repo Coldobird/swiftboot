@@ -3,6 +3,7 @@ package dev.swiftboot.early;
 import cpw.mods.jarhandling.JarContents;
 import cpw.mods.niofs.union.UnionFileSystem;
 import cpw.mods.niofs.union.UnionPath;
+import dev.swiftboot.agent.Log;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -65,7 +66,7 @@ final class JarFiles implements BiFunction<Path, String, List<String>> {
         try {
             return new JarFiles();
         } catch (ReflectiveOperationException | RuntimeException error) {
-            System.err.println("[Swiftboot] Could not index jar files: " + error);
+            Log.problem("Could not index jar files", error);
             return null;
         }
     }

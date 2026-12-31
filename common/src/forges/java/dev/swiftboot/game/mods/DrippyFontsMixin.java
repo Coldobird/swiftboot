@@ -1,5 +1,6 @@
 package dev.swiftboot.game.mods;
 
+import dev.swiftboot.game.GameLog;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -18,7 +19,7 @@ abstract class DrippyFontsMixin {
         Minecraft game = Minecraft.getInstance();
         game.execute(() -> ((MinecraftFonts) game).swiftboot$fonts().reload(CompletableFuture::completedFuture, game.getResourceManager(),
             InactiveProfiler.INSTANCE, InactiveProfiler.INSTANCE, Util.backgroundExecutor(), game).exceptionally(error -> {
-                System.err.println("[Swiftboot] Could not load the loading screen fonts: " + error);
+                GameLog.problem("Could not load the loading screen fonts", error);
                 return null;
             }));
         info.cancel();

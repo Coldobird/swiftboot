@@ -1,5 +1,6 @@
 package dev.swiftboot.early;
 
+import dev.swiftboot.agent.Log;
 import java.util.concurrent.Executor;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -41,7 +42,7 @@ final class Workers implements Executor {
             try {
                 task.run();
             } catch (Throwable error) {
-                System.err.println("[Swiftboot] Background task failed: " + error);
+                Log.problem("Background task failed", error);
             }
         });
     }

@@ -1,5 +1,6 @@
 package dev.swiftboot.early;
 
+import dev.swiftboot.agent.Log;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.Collection;
@@ -108,7 +109,7 @@ final class MixinClassPreloader {
         }
         finished = true;
         if (prepared != null) {
-            System.err.println("[Swiftboot] Mixin asked for " + requested.size() + " classes, unused preloaded classes: " + prepared.size());
+            Log.print("Mixin asked for " + requested.size() + " classes, unused preloaded classes: " + prepared.size());
             prepared.values().forEach(task -> task.cancel(false));
             prepared = null;
         }
@@ -118,7 +119,7 @@ final class MixinClassPreloader {
                 cache.write(current);
             }
         } catch (IOException e) {
-            System.err.println("[Swiftboot] Could not save the mixin class list: " + e);
+            Log.problem("Could not save the mixin class list", e);
         }
         requested.clear();
         counts.clear();

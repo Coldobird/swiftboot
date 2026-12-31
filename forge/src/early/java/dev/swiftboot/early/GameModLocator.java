@@ -1,5 +1,6 @@
 package dev.swiftboot.early;
 
+import dev.swiftboot.agent.Log;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -21,7 +22,7 @@ public final class GameModLocator extends AbstractJarFileModLocator {
         try {
             return Stream.of(open(Path.of(GameModLocator.class.getResource(NESTED_MOD).toURI())));
         } catch (Exception error) {
-            System.err.println("[Swiftboot] Could not load the game patches: " + error);
+            Log.problem("Could not load the game patches", error);
             return Stream.empty();
         }
     }

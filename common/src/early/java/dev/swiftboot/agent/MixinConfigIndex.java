@@ -81,7 +81,7 @@ final class MixinConfigIndex {
             }
             return new Snapshot(configs, size, byTarget, byPackage);
         } catch (ReflectiveOperationException error) {
-            System.err.println("[Swiftboot] Could not index mixin configs: " + error);
+            Log.problem("Could not index mixin configs", error);
             unsupported = true;
             return null;
         }

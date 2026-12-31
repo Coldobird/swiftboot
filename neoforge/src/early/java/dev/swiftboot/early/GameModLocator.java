@@ -1,6 +1,7 @@
 package dev.swiftboot.early;
 
 import cpw.mods.jarhandling.JarContents;
+import dev.swiftboot.agent.Log;
 import java.net.URL;
 import java.nio.file.Path;
 import net.neoforged.neoforgespi.ILaunchContext;
@@ -22,7 +23,7 @@ public final class GameModLocator implements IModFileCandidateLocator {
             URL nested = GameModLocator.class.getResource(NESTED_MOD);
             pipeline.addJarContent(JarContents.of(Path.of(nested.toURI())), ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
         } catch (Exception error) {
-            System.err.println("[Swiftboot] Could not load the game patches: " + error);
+            Log.problem("Could not load the game patches", error);
         }
     }
 

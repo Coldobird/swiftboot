@@ -1,6 +1,7 @@
 package dev.swiftboot.fabric;
 
 import dev.swiftboot.agent.Hooks;
+import dev.swiftboot.agent.Log;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Files;
@@ -30,7 +31,7 @@ final class FabricSettings {
             }
             values.load(new StringReader(Files.readString(file)));
         } catch (IOException | IllegalArgumentException e) {
-            System.err.println("[Swiftboot] Could not read the settings, using defaults: " + e);
+            Log.problem("Could not read the settings, using defaults", e);
         }
     }
 
@@ -38,9 +39,18 @@ final class FabricSettings {
         return !values.getProperty(DLL, "true").trim().equalsIgnoreCase("false");
     }
 
+    /** For the log. */
+    String describe() {
+        return DLL + "=" + usesDll() + ", " + TIMER + "=" + showsTimer();
+    }
+
+    private boolean showsTimer() {
+        return values.getProperty(TIMER, "false").trim().equalsIgnoreCase("true");
+    }
+
     /** Lets the game see whether the start timer shows. */
     void openToGame() {
-        boolean on = values.getProperty(TIMER, "false").trim().equalsIgnoreCase("true");
+        boolean on = showsTimer();
         Hooks.put(Hooks.IS_SETTING_ON, (Predicate<String>) name -> on && name.equals(TIMER));
     }
 }

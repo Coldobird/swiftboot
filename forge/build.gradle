@@ -98,7 +98,7 @@ def testModsFolder = tasks.register('testModsFolder', Sync) {
     from configurations.testMods
     into layout.buildDirectory.dir('testMods')
 }
-def programs = ['BytecodeChecksTest', 'EarlyMenuSafetyTest', 'ResourceIndexTest', 'PackageNamesTest', 'SettingsTest', 'ConstructionOrderTest', 'WorkersTest'].collect { program ->
+def programs = ['BytecodeChecksTest', 'EarlyMenuSafetyTest', 'ResourceIndexTest', 'PackageNamesTest', 'SettingsTest', 'ConstructionOrderTest', 'StartLogTest', 'WorkersTest'].collect { program ->
     tasks.register("run$program", JavaExec) {
         group = 'verification'
         mainClass = "dev.swiftboot.early.$program"

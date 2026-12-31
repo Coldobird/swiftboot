@@ -3,6 +3,7 @@ package dev.swiftboot.early;
 import com.electronwill.nightconfig.core.file.FileConfig;
 import cpw.mods.jarhandling.JarContents;
 import dev.swiftboot.agent.Hooks;
+import dev.swiftboot.agent.Log;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -37,6 +38,7 @@ final class Startup {
     private final NestedJars nestedJars = new NestedJars(workers);
     private final CoreModWarmup coreMods = new CoreModWarmup(lastLaunch);
     private final ScanCache scans = new ScanCache(cache.resolve("scans.bin"));
+    private StartLog log;
 
     private Startup() {
     }
@@ -45,10 +47,10 @@ final class Startup {
      * Called from every entry point, only the first call counts. Doesn't use a background thread because
      * retransforming classes while graphics drivers load is a bad idea.
      */
-    static synchronized Startup begin() {
+    static synchronized Startup begin(String... arguments) {
         if (current == null) {
             current = new Startup();
-            current.start();
+            current.start(List.of(arguments));
         }
         return current;
     }
@@ -61,9 +63,19 @@ final class Startup {
         return Boolean.getBoolean("swiftboot.disable");
     }
 
-    private void start() {
+    // the other arguments are private, they include the login
+    private static String version(List<String> arguments, String name) {
+        int index = arguments.indexOf(name) + 1;
+        String version = index > 0 && index < arguments.size() ? arguments.get(index) : "";
+        return version.matches("[\\w.+-]{1,40}") ? version : "unknown";
+    }
+
+    private void start(List<String> arguments) {
+        log = StartLog.begin(FMLPaths.GAMEDIR.get().toAbsolutePath().normalize(),
+            "Swiftboot " + OwnJar.version() + ", NeoForge " + version(arguments, "--fml.neoForgeVersion") + ", Minecraft " + version(arguments, "--fml.mcVersion"));
         Settings settings = new Settings(FMLPaths.CONFIGDIR.get().resolve("swiftboot.properties"));
         settings.openToGame();
+        Log.write("Settings: " + settings.describe());
         if (settings.showsTimer()) {
             WindowTimer.show();
         }
@@ -75,6 +87,10 @@ final class Startup {
             new EarlyMenuSafety(cache.resolve("early-menu-unfinished.txt"), installed).begin();
         }
         new ClassLoading(cache, installed, workers).begin(settings.usesDll());
+        log.describeWindows();
+        log.whenMenuShows(() -> { });
+        LaunchHooks.whenLoaded(log::finish);
+        LaunchHooks.when(Hooks.FAILED, () -> log.step("Minecraft or a mod failed to load"));
         registerHooks();
         voxy.prepare(workers);
         scans.prepare(workers);
@@ -83,6 +99,7 @@ final class Startup {
     }
 
     void discoveryFinished() {
+        log.step("Found the mods");
         zips.finish();
         workers.start(() -> {
             jars.finish();
@@ -125,7 +142,7 @@ final class Startup {
         try {
             Hooks.put(Hooks.RESOURCE_INDEX, new ResourceIndex());
         } catch (ReflectiveOperationException | RuntimeException error) {
-            System.err.println("[Swiftboot] Could not index mod resources: " + error);
+            Log.problem("Could not index mod resources", error);
         }
     }
 
@@ -133,10 +150,11 @@ final class Startup {
         try {
             ConcurrentFileSystems.enable();
         } catch (Throwable error) {
-            System.err.println("[Swiftboot] Could not enable parallel jar opening: " + error);
+            Log.problem("Could not enable parallel jar opening", error);
         }
         AgentLoader.load();
         jars.preload(expectedJars(), workers);
+        log.step("Early part is ready");
     }
 
     // jars FML is about to open, in order: the game itself (noted by the last launch), then the mods folder

@@ -6,6 +6,9 @@
   "mixins": [
     "Ae2MenuOpenersMixin",
     "Ae2MenuTypesMixin",
+    "ArchitecturyEntriesMixin",
+    "ArchitecturyListenersMixin",
+    "ArchitecturyRegistriesMixin",
     "BiomesWeveGoneConfigMixin",
     "IntegratedScriptingMixin",
     "JourneyMapThemesMixin",

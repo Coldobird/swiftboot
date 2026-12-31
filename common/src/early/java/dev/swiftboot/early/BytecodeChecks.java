@@ -1,6 +1,7 @@
 package dev.swiftboot.early;
 
 import dev.swiftboot.agent.Hooks;
+import dev.swiftboot.agent.Log;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -33,12 +34,12 @@ final class BytecodeChecks {
             if (flag.isPresent()) {
                 disabledFlag = flag.get();
                 disabledFlag.set(false);
-                System.out.println("[Swiftboot] Mods unchanged since the last launch, skipping bytecode verification");
+                Log.print("Mods unchanged since the last launch, skipping bytecode verification");
             }
             Hooks.put(Hooks.MENU_SHOWN, (Runnable) this::menuShown);
             Hooks.put(Hooks.LOADED, (Runnable) () -> loaded(installed));
         } catch (Throwable e) {
-            System.err.println("[Swiftboot] Could not skip bytecode verification: " + e);
+            Log.problem("Could not skip bytecode verification", e);
         }
     }
 
@@ -52,7 +53,7 @@ final class BytecodeChecks {
         try {
             AtomicFiles.write(file, installed.getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
-            System.err.println("[Swiftboot] Could not save the verified mod list: " + e);
+            Log.problem("Could not save the verified mod list", e);
         }
     }
 }

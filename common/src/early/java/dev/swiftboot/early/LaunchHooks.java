@@ -1,6 +1,7 @@
 package dev.swiftboot.early;
 
 import dev.swiftboot.agent.Hooks;
+import dev.swiftboot.agent.Log;
 
 final class LaunchHooks {
     private LaunchHooks() {
@@ -12,7 +13,7 @@ final class LaunchHooks {
             try {
                 return hook.apply(call);
             } catch (Throwable error) {
-                System.err.println("[Swiftboot] " + name + " failed: " + error);
+                Log.problem(name + " failed", error);
                 return null;
             }
         });

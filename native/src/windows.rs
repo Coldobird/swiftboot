@@ -21,8 +21,10 @@ pub const FILE_APPEND_DATA: u32 = 4;
 pub const FILE_NAME_INFO: i32 = 2;
 pub const FILE_ACCESS_INFORMATION: i32 = 8;
 pub const FILE_STAT_BASIC_BY_NAME: i32 = 3;
+pub const HKEY_LOCAL_MACHINE: Handle = 0xffff_ffff_8000_0002_usize as Handle;
+pub const RRF_RT_REG_SZ: u32 = 2;
 const GET_MODULE_HANDLE_EX_FLAG_PIN: u32 = 1;
-const GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS: u32 = 4;
+pub const GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS: u32 = 4;
 
 /// Replaced functions and worker threads outlive the class loader that loaded this DLL.
 pub static PINNED: LazyLock<bool> = LazyLock::new(|| unsafe {
@@ -73,6 +75,9 @@ extern "system" {
     ) -> i32;
     pub fn DeleteFileW(path: *const u16) -> i32;
     pub fn FindFirstFileW(path: *const u16, found: Handle) -> Handle;
+    pub fn FindResourceW(module: Handle, name: *const u16, kind: *const u16) -> Handle;
+    pub fn FreeLibrary(module: Handle) -> i32;
+    pub fn GetCurrentProcess() -> Handle;
     pub fn GetFileAttributesW(path: *const u16) -> u32;
     pub fn GetFileInformationByHandleEx(file: Handle, kind: i32, result: *mut c_void, size: u32) -> i32;
     pub fn GetFileType(file: Handle) -> u32;
@@ -83,13 +88,23 @@ extern "system" {
     pub fn GetDriveTypeW(root: *const u16) -> u32;
     pub fn GetLastError() -> u32;
     pub fn SetLastError(error: u32);
+    pub fn GetModuleFileNameW(module: Handle, name: *mut u16, size: u32) -> u32;
     pub fn GetModuleHandleW(name: *const u16) -> *const u8;
     pub fn GetModuleHandleExW(flags: u32, name: *const u16, module: *mut Handle) -> i32;
     pub fn GetProcAddress(library: Handle, name: *const c_char) -> *const c_void;
+    pub fn K32EnumProcessModules(process: Handle, modules: *mut Handle, size: u32, needed: *mut u32) -> i32;
     pub fn LoadLibraryExW(name: *const u16, reserved: Handle, flags: u32) -> Handle;
+    pub fn LoadResource(module: Handle, resource: Handle) -> Handle;
+    pub fn LockResource(content: Handle) -> *mut c_void;
     pub fn MapViewOfFile(mapping: Handle, access: u32, offset_high: u32, offset_low: u32, size: usize) -> *mut c_void;
+    pub fn SizeofResource(module: Handle, resource: Handle) -> u32;
     pub fn UnmapViewOfFile(start: *const c_void) -> i32;
     pub fn VirtualProtect(address: *const c_void, size: usize, protection: u32, previous: *mut u32) -> i32;
+}
+
+#[link(name = "advapi32")]
+extern "system" {
+    pub fn RegGetValueW(key: Handle, path: *const u16, value: *const u16, flags: u32, kind: *mut u32, content: *mut c_void, size: *mut u32) -> i32;
 }
 
 #[link(name = "ntdll")]

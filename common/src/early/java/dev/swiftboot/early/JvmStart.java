@@ -1,6 +1,7 @@
 package dev.swiftboot.early;
 
 import dev.swiftboot.agent.Agent;
+import dev.swiftboot.agent.Log;
 import java.lang.instrument.Instrumentation;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,7 +26,7 @@ public final class JvmStart {
             ConcurrentFileSystems.enable();
             Agent.beforeModLoader(instrumentation);
         } catch (Throwable error) {
-            System.err.println("[Swiftboot] Could not enable parallel jar opening: " + error);
+            Log.problem("Could not enable parallel jar opening", error);
         }
     }
 }

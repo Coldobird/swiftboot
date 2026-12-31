@@ -1,10 +1,13 @@
 package dev.swiftboot.early;
 
+import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.jar.Attributes;
+import java.util.jar.JarFile;
 
 final class OwnJar {
     private OwnJar() {
@@ -27,5 +30,13 @@ final class OwnJar {
             throw new IllegalStateException("cannot locate own jar in " + location);
         }
         return jar;
+    }
+
+    static String version() {
+        try (JarFile jar = new JarFile(path().toFile())) {
+            return jar.getManifest().getMainAttributes().getValue(Attributes.Name.IMPLEMENTATION_VERSION);
+        } catch (IOException | RuntimeException e) {
+            return "of unknown version";
+        }
     }
 }

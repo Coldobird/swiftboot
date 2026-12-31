@@ -17,5 +17,11 @@ final class Console {
 
     static void print(String message) {
         OUTPUT.println("[Swiftboot] " + message);
+        Log.write(message);
+    }
+
+    static void problem(String message, Throwable error) {
+        OUTPUT.println("[Swiftboot] " + message + ": " + error);
+        Log.write(message, error);
     }
 }

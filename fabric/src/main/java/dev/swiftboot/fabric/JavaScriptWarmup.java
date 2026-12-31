@@ -1,5 +1,6 @@
 package dev.swiftboot.fabric;
 
+import dev.swiftboot.agent.Log;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 
@@ -17,7 +18,7 @@ public final class JavaScriptWarmup implements PreLaunchEntrypoint {
             try {
                 runScript();
             } catch (Exception | LinkageError e) {
-                System.err.println("[Swiftboot] Could not start JavaScript early: " + e);
+                Log.problem("Could not start JavaScript early", e);
             }
         }, "Swiftboot JavaScript");
         thread.setDaemon(true);

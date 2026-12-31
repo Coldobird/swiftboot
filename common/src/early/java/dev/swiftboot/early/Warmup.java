@@ -1,5 +1,7 @@
 package dev.swiftboot.early;
 
+import dev.swiftboot.agent.Log;
+
 final class Warmup {
     private Warmup() {
     }
@@ -9,7 +11,7 @@ final class Warmup {
             try {
                 work.run();
             } catch (Throwable e) {
-                System.err.println("[Swiftboot] Skipped " + name + " warm-up: " + e);
+                Log.problem("Skipped " + name + " warm-up", e);
             }
         }, "Swiftboot " + name);
         thread.setDaemon(true);

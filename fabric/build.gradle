@@ -7,7 +7,8 @@ def common = rootProject.file('common/src')
 def sharedTests = objects.sourceDirectorySet('sharedTests', 'tests shared by all loaders').srcDir("$common/test/java")
 sharedTests.exclude '**/early/**'
 def nativeLoader = objects.sourceDirectorySet('nativeLoader', 'loads the Rust part and passes the settings on').srcDir("$common/early/java")
-nativeLoader.include '**/NativeCode.java', '**/Checksum.java', '**/AtomicFiles.java', '**/Hooks.java', '**/HookProperties.java'
+nativeLoader.include '**/NativeCode.java', '**/Checksum.java', '**/AtomicFiles.java', '**/Hooks.java', '**/HookProperties.java',
+                     '**/Log.java', '**/StartLog.java', '**/SafeText.java', '**/CrashReport.java'
 
 sourceSets {
     // interfaces of other mods, compile only

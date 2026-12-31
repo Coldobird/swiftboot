@@ -93,6 +93,15 @@ public final class Hooks {
     /** {@code BiConsumer<String, Boolean>}, changes a setting for the next launch */
     public static final String CHANGE_SETTING = "swiftboot.changeSetting";
 
+    // for bug reports
+
+    /** {@code BiConsumer<String, Throwable>}, writes to our log file. The error can be null. */
+    public static final String LOG = "swiftboot.log";
+    /** {@code Supplier<String>}, what a player can add to a bug report */
+    public static final String REPORT = "swiftboot.report";
+    /** {@code Consumer<String>}, gets the graphics card and driver when the menu shows */
+    public static final String GRAPHICS = "swiftboot.graphics";
+
     private Hooks() {
     }
 
