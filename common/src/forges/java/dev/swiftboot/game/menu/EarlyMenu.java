@@ -718,11 +718,9 @@ public final class EarlyMenu {
         crashMarker.accept(false);
         LOGGER.info("Finished loading");
         if (isRepeat) {
-            // the loading screen does this
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.screen != null) {
-                minecraft.screen.init(minecraft, minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
-            }
+            // Without a loading screen nothing sets up the open screen again. FancyMenu and others only notice when the game
+            // does that itself, so this does the same as for a new window size.
+            Minecraft.getInstance().resizeDisplay();
         }
         StartProgress.loaded();
         // the repeat runs it otherwise
