@@ -1,5 +1,6 @@
 package dev.swiftboot.game.startup;
 
+import dev.swiftboot.game.GameLog;
 import dev.swiftboot.game.InstalledMods;
 import java.io.IOException;
 import java.net.URI;
@@ -36,7 +37,7 @@ public final class CopiedFolder {
             }
             Files.delete(stateFile);
         } catch (IOException | RuntimeException e) {
-            System.err.println("[Swiftboot] Copying " + folder.getFileName() + " again: " + e);
+            GameLog.problem("Copying a mod's files again", e);
             stateFile.toFile().delete();
         }
         return false;
@@ -55,7 +56,7 @@ public final class CopiedFolder {
                 Files.writeString(stateFile, description.get());
             }
         } catch (IOException | RuntimeException error) {
-            System.err.println("[Swiftboot] " + folder.getFileName() + " will be copied again next launch: " + error);
+            GameLog.problem("A mod's files will be copied again next launch", error);
         }
     }
 

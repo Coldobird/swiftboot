@@ -1,5 +1,6 @@
 package dev.swiftboot.early;
 
+import dev.swiftboot.agent.Log;
 import java.io.IOException;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -71,7 +72,7 @@ final class UnchangedClasses {
             try {
                 cache.write(List.copyOf(seen));
             } catch (IOException e) {
-                System.err.println("[Swiftboot] Could not save the list of unchanged classes: " + e);
+                Log.problem("Could not save the list of unchanged classes", e);
             }
             seen.clear();
         }

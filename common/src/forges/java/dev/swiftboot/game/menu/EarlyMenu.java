@@ -1,5 +1,7 @@
 package dev.swiftboot.game.menu;
 
+import dev.swiftboot.game.GameLog;
+import dev.swiftboot.game.SettingsScreen;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -14,11 +16,14 @@ import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.font.FontManager;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
+import net.minecraft.client.gui.screens.DirectJoinServerScreen;
+import net.minecraft.client.gui.screens.EditServerScreen;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -32,8 +37,8 @@ import org.slf4j.LoggerFactory;
  */
 public final class EarlyMenu {
     private static final Logger LOGGER = LoggerFactory.getLogger("swiftboot");
-    private static final List<Class<? extends Screen>> ALLOWED_SCREENS = List.of(
-        TitleScreen.class, AccessibilityOnboardingScreen.class, SelectWorldScreen.class, JoinMultiplayerScreen.class);
+    private static final Set<Class<? extends Screen>> ALLOWED_SCREENS = Set.of(TitleScreen.class, AccessibilityOnboardingScreen.class, SelectWorldScreen.class,
+        SafetyScreen.class, JoinMultiplayerScreen.class, DirectJoinServerScreen.class, EditServerScreen.class);
     // while the mouse is moving, a step that could cause a stutter is delayed by at most this
     private static final long MAX_STEP_DELAY = 2_000_000_000L;
     private static final long MOUSE_IDLE = 200_000_000L;
@@ -73,6 +78,8 @@ public final class EarlyMenu {
     private CompletableFuture<?> allLoaded;
     // something needs everything loaded now, stop waiting for the menu
     private volatile boolean runNow;
+    // the player can't do anything until everything is loaded, so background work runs at full priority
+    private volatile boolean playerWaits;
     private volatile boolean allPrepared;
     private boolean isSplit;
     private boolean running;
@@ -249,10 +256,11 @@ public final class EarlyMenu {
         });
     }
 
-    // until the menu shows, background work for later listeners runs at low priority
+    // Background work for later listeners uses every core. At low priority it gives way to the menu, first while that loads
+    // and then while the player uses it.
     private Executor lowPriorityExecutor(Executor executor) {
         return task -> executor.execute(() -> {
-            if (runNow || menuReady.isDone()) {
+            if (runNow || playerWaits) {
                 task.run();
             } else {
                 runAtLowPriority(task);
@@ -407,7 +415,7 @@ public final class EarlyMenu {
             // becomes the title screen
             return Minecraft.getInstance().level == null;
         }
-        if (ALLOWED_SCREENS.contains(screen.getClass())) {
+        if (ALLOWED_SCREENS.contains(screen.getClass()) || screen instanceof SettingsScreen || OptionScreens.contains(screen)) {
             return true;
         }
         return (screen instanceof TitleScreen || !playerActed) && (current.isRepeat || !current.menuMods.isLoading(screen));
@@ -582,6 +590,7 @@ public final class EarlyMenu {
         }
         long start = System.nanoTime();
         menu.running = true;
+        menu.playerWaits = true;
         try {
             wait.accept(menu);
             if (menu.isExiting()) {
@@ -594,7 +603,7 @@ public final class EarlyMenu {
         } finally {
             menu.running = false;
         }
-        LOGGER.info("Finished loading resources in {} ms for {}", (System.nanoTime() - start) / 1_000_000, reason);
+        GameLog.info("Finished loading resources in " + (System.nanoTime() - start) / 1_000_000 + " ms for " + reason);
         return !menu.isExiting() && (menu.failure == null || menu.recovered);
     }
 
@@ -703,7 +712,7 @@ public final class EarlyMenu {
         }
         postponed.forEach(Runnable::run);
         measurePause();
-        LOGGER.info("Longest pause of the menu while loading: {} ms", longestPause / 1_000_000);
+        GameLog.info("Longest pause of the menu while loading: " + longestPause / 1_000_000 + " ms");
         repeatNext = !isRepeat && game().swiftboot$isReloadWaiting();
         current = null;
         crashMarker.accept(false);

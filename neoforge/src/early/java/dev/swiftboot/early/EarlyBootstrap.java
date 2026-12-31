@@ -12,7 +12,7 @@ public final class EarlyBootstrap implements GraphicsBootstrapper {
     @Override
     public void bootstrap(String[] arguments) {
         if (!Startup.isDisabled()) {
-            Startup.begin();
+            Startup.begin(arguments);
         }
     }
 }

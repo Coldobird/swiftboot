@@ -35,13 +35,16 @@ public final class Agent {
         instrumentation.addTransformer(transformer, true);
         // an attached transformer makes the JVM copy every loaded class, so the game detaches it once the last
         // patched class is loaded
-        Hooks.put(Hooks.DETACH, (Runnable) () -> instrumentation.removeTransformer(transformer));
+        Hooks.put(Hooks.DETACH, (Runnable) () -> {
+            instrumentation.removeTransformer(transformer);
+            Log.write("Creating the mods");
+        });
         for (Class<?> type : instrumentation.getAllLoadedClasses()) {
             if (patchedClasses().contains(type.getName().replace('.', '/'))) {
                 try {
                     instrumentation.retransformClasses(type);
                 } catch (Throwable error) {
-                    System.err.println("[Swiftboot] Could not patch loaded " + type.getName() + ": " + error);
+                    Log.problem("Could not patch loaded " + type.getName(), error);
                 }
             }
         }
@@ -54,7 +57,7 @@ public final class Agent {
         try {
             instrumentation.retransformClasses(Class.forName(LoaderPatches.JAR_OPENER.replace('/', '.'), false, ClassLoader.getSystemClassLoader()));
         } catch (Throwable error) {
-            System.err.println("[Swiftboot] Could not enable parallel jar opening: " + error);
+            Log.problem("Could not enable parallel jar opening", error);
         } finally {
             instrumentation.removeTransformer(transformer);
         }

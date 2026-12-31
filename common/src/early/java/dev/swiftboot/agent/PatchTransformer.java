@@ -34,7 +34,7 @@ record PatchTransformer(Map<String, List<Patch>> all) implements ClassFileTransf
             Console.print("Patched " + name);
             return writer.toByteArray();
         } catch (Throwable error) {
-            Console.print("Could not patch " + name + ": " + error);
+            Console.problem("Could not patch " + name, error);
             return null;
         }
     }

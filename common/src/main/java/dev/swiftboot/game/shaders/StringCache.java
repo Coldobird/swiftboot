@@ -1,5 +1,6 @@
 package dev.swiftboot.game.shaders;
 
+import dev.swiftboot.game.GameLog;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -106,7 +107,7 @@ final class StringCache {
             }
             write();
         } catch (InterruptedException | IOException e) {
-            System.err.println("[Swiftboot] Could not save the shader cache: " + e);
+            GameLog.problem("Could not save the shader cache", e);
         }
     }
 

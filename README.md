@@ -93,7 +93,7 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 On NeoForge and Forge, open the mod list in Minecraft, pick Swiftboot and click **Config**, or edit `config/swiftboot.properties`. On Fabric, edit the file; it only has `useWindowsDll` and `showStartTimer`. Changes apply the next time you start Minecraft.
 
 - `skipRepeatedCodeChecks=true` skips Java's mod code verification until the main menu if you've already launched Minecraft once with the same mods. Set it to `false` to verify on every launch.
-- `showMenuEarly=true` shows the main menu while textures and models are still loading. If you join a world right away, that takes 5 to 9 seconds longer. If the game crashes while loading, the menu waits for everything again until you change your mods. Set it to `false` to always wait.
+- `showMenuEarly=true` shows the main menu while textures and models are still loading. You can use the menus meanwhile. If you join a world or server before that's done, the loading screen comes back for a few seconds first. If the game crashes while loading, the menu waits for everything again until you change your mods. Set it to `false` to always wait.
 - `useWindowsDll=true` uses the DLL described under [Compatibility](#compatibility). Set it to `false` if Minecraft crashes right after you start it. Everything else in Swiftboot still works.
 - `showStartTimer=true` shows how long the start has taken so far on the loading screen, and the total in the main menu for 15 seconds. It's off by default and counts from when Java started.
 
@@ -111,6 +111,12 @@ These Java arguments shave a few more seconds off startup. Java reads them befor
 To launch once without Swiftboot, add `-Dswiftboot.disable=true`.
 
 </details>
+
+## Reporting a problem
+
+[Open an issue](../../issues) and attach `logs/swiftboot.log` from your game folder. If Minecraft didn't finish loading or Java crashed, and you've started it again since, attach `logs/swiftboot-unfinished.log` too. On NeoForge and Forge, **Copy report** in Swiftboot's settings copies both.
+
+The log lists the startup steps, your settings, versions, graphics card and the DLLs loaded into Minecraft. It leaves out your user name, folder paths, launch arguments and login. It stays on your computer unless you share it.
 
 ## Building
 

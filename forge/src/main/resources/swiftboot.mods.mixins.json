@@ -8,6 +8,9 @@
   "mixins": [
     "Ae2MenuOpenersMixin",
     "Ae2MenuTypesMixin",
+    "ArchitecturyEntriesMixin",
+    "ArchitecturyListenersMixin",
+    "ArchitecturyRegistriesMixin",
     "EveryCompatBatchesMixin",
     "JanksonMixin",
     "BiomesWeveGoneConfigMixin",

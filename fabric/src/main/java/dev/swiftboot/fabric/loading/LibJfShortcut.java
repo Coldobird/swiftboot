@@ -1,5 +1,6 @@
 package dev.swiftboot.fabric.loading;
 
+import dev.swiftboot.agent.Log;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -50,7 +51,7 @@ public final class LibJfShortcut extends ForwardingTransformer {
             mixinField.set(libJf, shortcut.new MixinResultTransformer());
             transformer.set(loaderDelegate, shortcut);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            System.err.println("[Swiftboot] Could not patch LibJF: " + e);
+            Log.problem("Could not patch LibJF", e);
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.swiftboot.early;
 
+import dev.swiftboot.agent.Log;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.nio.file.Path;
@@ -25,7 +26,7 @@ final class AgentLoader {
                 .invoke(pathForNativeCode(jar));
         } catch (Throwable error) {
             // not fatal, the game just starts at normal speed
-            System.err.println("[Swiftboot] Could not install early patches: " + error);
+            Log.problem("Could not install early patches", error);
         }
     }
 

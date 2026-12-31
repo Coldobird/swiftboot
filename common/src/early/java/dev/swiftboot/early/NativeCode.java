@@ -1,16 +1,19 @@
 package dev.swiftboot.early;
 
+import dev.swiftboot.agent.Log;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 
 /** Rust code for 64-bit Windows, see the "native" folder. */
 public final class NativeCode {
     private static final String LIBRARY = "swiftboot_native.dll";
     // file functions that speedUpFiles can replace
     private static final int ALL_FILES = 3;
+    private static boolean isLoaded;
     private static boolean canCloseInBackground;
 
     private NativeCode() {
@@ -26,9 +29,11 @@ public final class NativeCode {
         }
         try {
             System.load(unpack(cache.resolve("early")).toString());
+            isLoaded = true;
             speedUpFiles();
+            Log.write("Windows DLL loaded");
         } catch (IOException | LinkageError e) {
-            System.err.println("[Swiftboot] Native code unavailable at the start of Java: " + e);
+            Log.problem("Native code unavailable at the start of Java", e);
         }
     }
 
@@ -39,14 +44,16 @@ public final class NativeCode {
         }
         try {
             System.load(unpack(cache).toString());
+            isLoaded = true;
             int refusal = speedUpVmLock();
             if (refusal != 0) {
-                System.err.println("[Swiftboot] Could not speed up Java's internal lock, reason " + refusal);
+                Log.print("Could not speed up Java's internal lock, reason " + refusal);
             }
             canCloseInBackground = speedUpFiles() == ALL_FILES;
+            Log.write("Windows DLL loaded");
             return true;
         } catch (IOException | LinkageError e) {
-            System.err.println("[Swiftboot] Native code unavailable: " + e);
+            Log.problem("Native code unavailable", e);
             return false;
         }
     }
@@ -55,6 +62,16 @@ public final class NativeCode {
         if (canCloseInBackground) {
             startBackgroundClosing();
         }
+    }
+
+    /** Name and driver version of each, empty without the DLL. */
+    static List<String> graphicsCards() {
+        return isLoaded ? graphicsDrivers().lines().toList() : List.of();
+    }
+
+    /** Name and version of every DLL in this process, empty without ours. */
+    static List<String> libraries() {
+        return isLoaded ? loadedLibraries().lines().toList() : List.of();
     }
 
     // Java calls 64-bit Intel and AMD processors amd64
@@ -94,6 +111,10 @@ public final class NativeCode {
     private static native int startBackgroundClosing();
 
     static native void stopBackgroundClosing();
+
+    private static native String graphicsDrivers();
+
+    private static native String loadedLibraries();
 
     /** Returns 0, or the reason nothing was changed ({@code Refusal} in vm_lock.rs). */
     private static native int speedUpVmLock();

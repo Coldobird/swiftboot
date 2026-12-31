@@ -1,6 +1,7 @@
 package dev.swiftboot.early;
 
 import dev.swiftboot.agent.Hooks;
+import dev.swiftboot.agent.Log;
 import java.nio.file.FileSystem;
 import java.nio.file.Path;
 import java.util.List;
@@ -58,7 +59,7 @@ final class ClassLoading {
             LaunchHooks.whenLoaded(closeZips);
             LaunchHooks.when(Hooks.FAILED, closeZips);
         } catch (ReflectiveOperationException | RuntimeException error) {
-            System.err.println("[Swiftboot] Java reads zips itself: " + error);
+            Log.problem("Java reads zips itself", error);
         }
     }
 
@@ -77,6 +78,7 @@ final class ClassLoading {
         LaunchHooks.optional(Hooks.CLASS_LOADED, call -> {
             String name = (String) call[3];
             if (FIRST_CLASSES.contains(name)) {
+                Log.write("Starting Minecraft");
                 mixins.finish();
             }
             classes.loaded((ClassLoader) call[0], name, (Class<?>) call[4]);

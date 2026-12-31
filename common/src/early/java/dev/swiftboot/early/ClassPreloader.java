@@ -1,5 +1,6 @@
 package dev.swiftboot.early;
 
+import dev.swiftboot.agent.Log;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
@@ -43,7 +44,7 @@ final class ClassPreloader {
             packages = new OwnPackages(loader);
         } catch (ReflectiveOperationException | RuntimeException error) {
             recording = false;
-            System.err.println("[Swiftboot] Could not load classes early: " + error);
+            Log.problem("Could not load classes early", error);
             return;
         }
         List<String> recorded = cache.read();
@@ -72,7 +73,7 @@ final class ClassPreloader {
                 load(others, next, loader, failed);
                 if (running.decrementAndGet() == 0) {
                     long millis = (System.nanoTime() - start) / 1_000_000;
-                    System.err.println("[Swiftboot] Loaded " + (names.size() - failed.get()) + " classes early in " + millis + " ms, failed " + failed);
+                    Log.print("Loaded " + (names.size() - failed.get()) + " classes early in " + millis + " ms, failed " + failed);
                 }
             });
         }
@@ -95,7 +96,7 @@ final class ClassPreloader {
             try {
                 cache.write(loaded.stream().filter(name -> !moved.contain(name)).toList());
             } catch (IOException e) {
-                System.err.println("[Swiftboot] Could not save the class list: " + e);
+                Log.problem("Could not save the class list", e);
             }
         }
     }

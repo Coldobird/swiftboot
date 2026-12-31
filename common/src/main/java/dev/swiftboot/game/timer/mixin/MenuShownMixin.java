@@ -1,5 +1,6 @@
 package dev.swiftboot.game.timer.mixin;
 
+import dev.swiftboot.game.GameLog;
 import dev.swiftboot.game.timer.StartTimer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Overlay;
@@ -14,6 +15,7 @@ abstract class MenuShownMixin {
     private void swiftboot$stopTimer(Overlay overlay, CallbackInfo info) {
         if (overlay == null) {
             StartTimer.stop();
+            GameLog.menuShown();
         }
     }
 }

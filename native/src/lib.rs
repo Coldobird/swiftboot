@@ -3,6 +3,7 @@ mod closing;
 mod files;
 mod image;
 mod lock;
+mod system;
 mod vm_lock;
 mod windows;
 mod zip;
@@ -82,4 +83,21 @@ pub unsafe extern "system" fn Java_dev_swiftboot_early_NativeCode_readEntry(
 #[no_mangle]
 pub extern "system" fn Java_dev_swiftboot_early_NativeCode_closeZips(_env: *mut JNIEnv, _class: jclass) {
     let _ = catch_unwind(zip::close_all);
+}
+
+/// Name and version of every loaded DLL, one per line.
+#[no_mangle]
+pub unsafe extern "system" fn Java_dev_swiftboot_early_NativeCode_loadedLibraries(env: *mut JNIEnv, _class: jclass) -> jstring {
+    java_text(env, system::loaded_libraries)
+}
+
+/// Name and driver version of every graphics card, one per line.
+#[no_mangle]
+pub unsafe extern "system" fn Java_dev_swiftboot_early_NativeCode_graphicsDrivers(env: *mut JNIEnv, _class: jclass) -> jstring {
+    java_text(env, system::graphics_drivers)
+}
+
+unsafe fn java_text(env: *mut JNIEnv, create: fn() -> String) -> jstring {
+    let text: Vec<u16> = catch_unwind(create).unwrap_or_default().encode_utf16().collect();
+    (**env).NewString.unwrap()(env, text.as_ptr(), text.len() as jint)
 }

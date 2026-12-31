@@ -1,6 +1,7 @@
 package dev.swiftboot.early;
 
 import dev.swiftboot.agent.Hooks;
+import dev.swiftboot.agent.Log;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
@@ -12,6 +13,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 final class Settings {
     private static final String SKIP_CHECKS = "skipRepeatedCodeChecks";
@@ -49,7 +52,7 @@ final class Settings {
             }
             values.load(new StringReader(Files.readString(file)));
         } catch (IOException | IllegalArgumentException e) {
-            System.err.println("[Swiftboot] Could not read the settings, using defaults: " + e);
+            Log.problem("Could not read the settings, using defaults", e);
         }
     }
 
@@ -69,6 +72,11 @@ final class Settings {
 
     boolean usesDll() {
         return isOn(DLL);
+    }
+
+    /** For the log. */
+    String describe() {
+        return Stream.of(SKIP_CHECKS, EARLY_MENU, DLL, TIMER).map(name -> name + "=" + isOn(name)).collect(Collectors.joining(", "));
     }
 
     /** Lets the game read the settings, and its settings screen change them. */
@@ -92,7 +100,7 @@ final class Settings {
             AtomicFiles.write(file, changed.getBytes(StandardCharsets.UTF_8));
             values.setProperty(name, String.valueOf(on));
         } catch (IOException e) {
-            System.err.println("[Swiftboot] Could not save the settings: " + e);
+            Log.problem("Could not save the settings", e);
         }
     }
 }
