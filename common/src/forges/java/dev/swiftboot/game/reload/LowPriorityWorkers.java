@@ -65,7 +65,7 @@ public final class LowPriorityWorkers {
             return listeners;
         }
         List<PreparableReloadListener> ordered = new ArrayList<>(listeners);
-        CompletableFuture<?> previous = CompletableFuture.completedFuture(null);
+        CompletableFuture<?> previous = MenuListener.gameCreated();
         for (int i = 0; !(listeners.get(i) instanceof ModelManager); i++) {
             MenuListener early = new MenuListener(listeners.get(i), previous);
             previous = early.finished();

@@ -31,7 +31,9 @@
     "EpicFightAnimationsMixin",
     "EpicFightHashMixin",
     "FancyMenuPreloadMixin",
-    "MinecraftFonts"
+    "MinecraftFonts",
+    "MoreCullingSpritesMixin",
+    "NativeImageAccessor"
   ],
   "injectors": {
     "defaultRequire": 0

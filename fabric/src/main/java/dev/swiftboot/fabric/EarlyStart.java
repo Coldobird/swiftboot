@@ -1,8 +1,13 @@
 package dev.swiftboot.fabric;
 
-import dev.swiftboot.agent.Log;
-import dev.swiftboot.early.NativeCode;
-import dev.swiftboot.early.StartLog;
+import dev.swiftboot.early.LaunchHooks;
+import dev.swiftboot.early.ModClassPath;
+import dev.swiftboot.early.Startup;
+import dev.swiftboot.fabric.loading.ClassesAhead;
+import dev.swiftboot.fabric.loading.KnotLoader;
+import dev.swiftboot.fabric.network.EarlyRequests;
+import dev.swiftboot.game.InstalledMods;
+import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.LanguageAdapter;
 import net.fabricmc.loader.api.LanguageAdapterException;
@@ -14,17 +19,18 @@ import net.fabricmc.loader.api.ModContainer;
  */
 public final class EarlyStart implements LanguageAdapter {
     public EarlyStart() {
-        StartLog log = StartLog.begin(FabricLoader.getInstance().getGameDir().toAbsolutePath().normalize(),
-            "Swiftboot " + version("swiftboot") + ", Fabric " + version("fabricloader") + ", Minecraft " + version("minecraft"));
-        FabricSettings settings = new FabricSettings(FabricLoader.getInstance().getConfigDir().resolve("swiftboot.properties"));
-        settings.openToGame();
-        Log.write("Settings: " + settings.describe());
-        if (settings.usesDll()) {
-            NativeCode.beginEarly(FabricLoader.getInstance().getGameDir().resolve(".cache/swiftboot"));
-        }
-        log.describeWindows();
-        log.whenMenuShows(log::finish);
-        ModernFixOptions.apply(FabricLoader.getInstance());
+        FabricLoader loader = FabricLoader.getInstance();
+        Path game = InstalledMods.gameFolder().toAbsolutePath().normalize();
+        // first, because everything else adds to its hooks
+        Path cache = Startup.begin(game, "Swiftboot " + version("swiftboot") + ", Fabric " + version("fabricloader") + ", Minecraft " + version("minecraft"));
+        KnotLoader.classPath(EarlyStart.class.getClassLoader()).ifPresent(ModClassPath::begin);
+        XaeroDownloads.begin(loader.getConfigDir());
+        String mods = InstalledMods.versions();
+        EarlyRequests.begin(cache.resolve("requests.txt"), mods);
+        LaunchHooks.whenLoaded(EarlyRequests::finish);
+        ModernFixOptions.apply(loader);
+        ClassesAhead.prepare(cache, mods);
+        LaunchHooks.whenLoaded(ClassesAhead::finish);
     }
 
     private static String version(String mod) {

@@ -4,7 +4,8 @@
   "plugin": "dev.swiftboot.fabric.ModPatches",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "HighlightHandlerMixin"
+    "HighlightHandlerMixin",
+    "MainMixin"
   ],
   "injectors": { "defaultRequire": 0 }
 }

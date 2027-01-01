@@ -42,7 +42,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          # 17 for Forge, 21 for the rest and Gradle
+          # 17 for Minecraft 1.20.1, 21 for the rest and Gradle
           java-version: |
             17
             21
@@ -57,6 +57,11 @@ jobs:
         with:
           name: Swiftboot for Fabric 1.21.1
           path: fabric/build/release/*.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Swiftboot for Fabric 1.20.1
+          path: fabric-1.20.1/build/release/*.jar
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
@@ -93,7 +98,7 @@ jobs:
             [ -f "${jars[0]}" ] && [ ${#jars[@]} -eq 1 ] || { echo "Expected one file in $folder"; exit 1; }
             assets+=("${jars[0]}#$(basename "$folder")")
           done
-          [ ${#assets[@]} -eq 3 ] || { echo "Expected three files"; exit 1; }
+          [ ${#assets[@]} -eq 4 ] || { echo "Expected four files"; exit 1; }
           git log -1 --format=%B > notes.md
           gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" --notes-file notes.md \
             --title "Swiftboot $tag"

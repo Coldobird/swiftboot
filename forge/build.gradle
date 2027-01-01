@@ -8,9 +8,6 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 def common = rootProject.file('common/src')
-def shared = objects.sourceDirectorySet('shared', 'code shared by all loaders').srcDir("$common/main/java")
-// Forge has its own
-shared.exclude '**/FilePackResourcesMixin.java'
 def sharedTests = objects.sourceDirectorySet('sharedTests', 'tests shared by all loaders').srcDir("$common/test/java")
 sharedTests.include '**/early/**', '**/TestUtil.java'
 
@@ -20,11 +17,11 @@ def mixinConfigs = ['swiftboot.menu.mixins.json', 'swiftboot.startup.mixins.json
 
 sourceSets {
     main {
-        java.source shared
-        java.srcDir "$common/forges/java"
+        java.srcDirs "$common/main/java", "$common/forges/java", "$common/mc1.20.1/java"
+        resources.srcDir "$common/mc1.20.1/resources"
     }
     // service and agent classes, loaded by ModLauncher and not remapped
-    early { java.srcDir "$common/early/java" }
+    early { java.srcDirs "$common/start/java", "$common/early/java" }
 }
 sourceSets.early.compileClasspath += sourceSets.main.compileClasspath
 sourceSets.test {

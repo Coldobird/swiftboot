@@ -109,11 +109,14 @@ public final class BytecodeChecksTest {
     private void start(boolean checked, End end, String when) throws Exception {
         check(new BrokenClass().isRefused(), "checks are on before: " + when);
         new BytecodeChecks(game.resolve(".cache/checked.txt"), new InstalledMods(game)).begin();
+        check(new BrokenClass().isRefused(), "checks are on until the game starts: " + when);
+        LaunchHooks.gameStarts();
         check(new BrokenClass().isRefused() == checked, when);
         Runnable menu = (Runnable) System.getProperties().remove(Hooks.MENU_SHOWN);
         Runnable loaded = (Runnable) System.getProperties().remove(Hooks.LOADED);
         if (end != End.BEFORE_THE_MENU && menu != null) {
             menu.run();
+            LaunchHooks.gameStarts();
             check(new BrokenClass().isRefused(), "checks are on in the menu: " + when);
             if (end == End.LOADED) {
                 loaded.run();

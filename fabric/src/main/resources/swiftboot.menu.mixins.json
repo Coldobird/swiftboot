@@ -1,0 +1,32 @@
+{
+  "required": false,
+  "package": "dev.swiftboot.game.menu.mixin",
+  "plugin": "dev.swiftboot.game.InstalledTargets",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ConnectScreenMixin",
+    "CreateWorldScreenMixin",
+    "EntityRenderDispatcherMixin",
+    "EntityRenderersMixin",
+    "FabricReloadMixin",
+    "FancyMenuLayoutsMixin",
+    "FilePackResourcesMixin",
+    "FirstLoadingScreenMixin",
+    "FlywheelModelsMixin",
+    "GuiGraphicsMixin",
+    "IrisMixin",
+    "KeyboardHandlerMixin",
+    "MenuShownMixin",
+    "MinecraftMixin",
+    "ModelManagerMixin",
+    "MouseHandlerMixin",
+    "SimpleReloadInstanceMixin",
+    "TextureAtlasMixin",
+    "TextureManagerMixin",
+    "WorldListEntryMixin",
+    "WorldOpenFlowsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

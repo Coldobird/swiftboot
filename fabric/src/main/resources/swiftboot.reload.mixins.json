@@ -3,7 +3,8 @@
   "package": "dev.swiftboot.game.reload.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "FilePackResourcesMixin"
+    "FilePackResourcesMixin",
+    "LoadingFramesMixin"
   ],
   "injectors": { "defaultRequire": 0 }
 }

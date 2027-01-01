@@ -28,6 +28,8 @@
     "DrippyFontsMixin",
     "FancyMenuPreloadMixin",
     "MinecraftFonts",
+    "MoreCullingSpritesMixin",
+    "NativeImageAccessor",
     "OracleIndexMixin",
     "TrimmedMapsMixin",
     "WeepingAngelsMixin"

@@ -27,7 +27,7 @@ final class Startup {
     private static Startup current;
 
     private final Path mods = FMLPaths.MODSDIR.get().toAbsolutePath().normalize();
-    private final Path cache = cacheIn(FMLPaths.GAMEDIR.get().toAbsolutePath().normalize());
+    private final Path cache = SharedStart.cacheIn(FMLPaths.GAMEDIR.get().toAbsolutePath().normalize());
     private final Workers workers = new Workers();
     private final LastLaunch lastLaunch = new LastLaunch(cache.resolve("last-launch.txt"));
     private final ModDescriptions descriptions = new ModDescriptions();
@@ -55,10 +55,6 @@ final class Startup {
         return current;
     }
 
-    static Path cacheIn(Path game) {
-        return game.resolve(".cache/swiftboot");
-    }
-
     static boolean isDisabled() {
         return Boolean.getBoolean("swiftboot.disable");
     }
@@ -71,26 +67,14 @@ final class Startup {
     }
 
     private void start(List<String> arguments) {
-        log = StartLog.begin(FMLPaths.GAMEDIR.get().toAbsolutePath().normalize(),
+        SharedStart shared = SharedStart.begin(FMLPaths.GAMEDIR.get().toAbsolutePath().normalize(),
             "Swiftboot " + OwnJar.version() + ", NeoForge " + version(arguments, "--fml.neoForgeVersion") + ", Minecraft " + version(arguments, "--fml.mcVersion"));
-        Settings settings = new Settings(FMLPaths.CONFIGDIR.get().resolve("swiftboot.properties"));
-        settings.openToGame();
-        Log.write("Settings: " + settings.describe());
-        if (settings.showsTimer()) {
+        log = shared.log();
+        if (shared.settings().showsTimer()) {
             WindowTimer.show();
         }
-        InstalledMods installed = new InstalledMods(FMLPaths.GAMEDIR.get().toAbsolutePath().normalize());
-        if (settings.skipsRepeatedCodeChecks()) {
-            new BytecodeChecks(cache.resolve("checked-mods.txt"), installed).begin();
-        }
-        if (settings.showsMenuEarly()) {
-            new EarlyMenuSafety(cache.resolve("early-menu-unfinished.txt"), installed).begin();
-        }
-        new ClassLoading(cache, installed, workers).begin(settings.usesDll());
-        log.describeWindows();
-        log.whenMenuShows(() -> { });
-        LaunchHooks.whenLoaded(log::finish);
-        LaunchHooks.when(Hooks.FAILED, () -> log.step("Minecraft or a mod failed to load"));
+        new ClassLoading(cache, shared.installed(), workers).begin(shared.settings().usesDll());
+        shared.logUntilLoaded();
         registerHooks();
         voxy.prepare(workers);
         scans.prepare(workers);
