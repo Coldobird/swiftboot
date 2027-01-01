@@ -15,6 +15,7 @@ abstract class LoadingOverlayMixin {
 
     @Redirect(method = "render", at = @At(value = "INVOKE", ordinal = 1, target = "Lnet/minecraft/Util;getMillis()J"))
     private long swiftboot$skipFadeOut() {
-        return Util.getMillis() - SWIFTBOOT$ANIMATION_MILLIS;
+        // the clock starts with the window, and a time below zero would mean that loading isn't done
+        return Math.max(0, Util.getMillis() - SWIFTBOOT$ANIMATION_MILLIS);
     }
 }

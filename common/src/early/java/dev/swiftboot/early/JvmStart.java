@@ -20,7 +20,7 @@ public final class JvmStart {
             return;
         }
         if (new Settings(game.resolve("config/swiftboot.properties")).usesDll()) {
-            NativeCode.beginEarly(Startup.cacheIn(game));
+            NativeCode.beginEarly(SharedStart.cacheIn(game));
         }
         try {
             ConcurrentFileSystems.enable();

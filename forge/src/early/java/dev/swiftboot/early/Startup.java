@@ -30,7 +30,7 @@ final class Startup {
     private Startup(Path game) {
         this.game = game;
         mods = game.resolve("mods");
-        cache = cacheIn(game);
+        cache = SharedStart.cacheIn(game);
         scans = new ScanCache(cache.resolve("scans.bin"));
     }
 
@@ -39,10 +39,6 @@ final class Startup {
             current = new Startup(game.toAbsolutePath().normalize());
             current.start();
         }
-    }
-
-    static Path cacheIn(Path game) {
-        return game.resolve(".cache/swiftboot");
     }
 
     static boolean isDisabled() {
@@ -56,25 +52,13 @@ final class Startup {
     }
 
     private void start() {
-        log = StartLog.begin(game, "Swiftboot " + OwnJar.version() + ", Forge " + forgeVersion());
-        Settings settings = new Settings(game.resolve("config/swiftboot.properties"));
-        settings.openToGame();
-        Log.write("Settings: " + settings.describe());
-        if (settings.showsTimer()) {
+        SharedStart shared = SharedStart.begin(game, "Swiftboot " + OwnJar.version() + ", Forge " + forgeVersion());
+        log = shared.log();
+        if (shared.settings().showsTimer()) {
             WindowTimer.show();
         }
-        InstalledMods installed = new InstalledMods(game);
-        if (settings.skipsRepeatedCodeChecks()) {
-            new BytecodeChecks(cache.resolve("checked-mods.txt"), installed).begin();
-        }
-        if (settings.showsMenuEarly()) {
-            new EarlyMenuSafety(cache.resolve("early-menu-unfinished.txt"), installed).begin();
-        }
-        new ClassLoading(cache, installed, workers).begin(settings.usesDll());
-        log.describeWindows();
-        log.whenMenuShows(() -> { });
-        LaunchHooks.whenLoaded(log::finish);
-        LaunchHooks.when(Hooks.FAILED, () -> log.step("Minecraft or a mod failed to load"));
+        new ClassLoading(cache, shared.installed(), workers).begin(shared.settings().usesDll());
+        shared.logUntilLoaded();
         Hooks.register(Hooks.OPEN_ZIP, ThrowingFunction.unchecked(zips::open));
         Hooks.register(Hooks.MAY_BE_FABRIC, FabricJars::mayBeFabric);
         Hooks.put(Hooks.CONSTRUCTION_ORDER, new ConstructionOrder());

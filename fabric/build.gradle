@@ -1,71 +1,18 @@
-plugins { id 'fabric-loom' version '1.16.3' }
+plugins { id 'fabric-loom' }
 
-version = "${mod_version}+fabric.1.21.1"
-base { archivesName = 'swiftboot' }
-
-def common = rootProject.file('common/src')
-def sharedTests = objects.sourceDirectorySet('sharedTests', 'tests shared by all loaders').srcDir("$common/test/java")
-sharedTests.exclude '**/early/**'
-def nativeLoader = objects.sourceDirectorySet('nativeLoader', 'loads the Rust part and passes the settings on').srcDir("$common/early/java")
-nativeLoader.include '**/NativeCode.java', '**/Checksum.java', '**/AtomicFiles.java', '**/Hooks.java', '**/HookProperties.java',
-                     '**/Log.java', '**/StartLog.java', '**/SafeText.java', '**/CrashReport.java'
+ext {
+    minecraftVersion = '1.21.1'
+    javaVersion = 21
+    loaderVersion = '0.16.10'
+}
+apply from: 'shared.gradle'
 
 sourceSets {
     // interfaces of other mods, compile only
     stubs
     main {
-        java.source nativeLoader
-        java.srcDir "$common/main/java"
-        resources.srcDir "$common/main/resources"
+        java.srcDir 'src/mc1.21.1/java'
+        resources.srcDir 'src/mc1.21.1/resources'
         compileClasspath += stubs.output
     }
-    test {
-        java.source sharedTests
-        compileClasspath += main.compileClasspath
-        runtimeClasspath += main.compileClasspath
-    }
-}
-
-dependencies {
-    minecraft 'com.mojang:minecraft:1.21.1'
-    mappings loom.officialMojangMappings()
-    // oldest supported version, mods built against a newer loader don't run on older ones
-    modImplementation 'net.fabricmc:fabric-loader:0.16.10'
-    // Iris' preprocessor
-    compileOnly 'org.anarres:jcpp:1.4.14'
-}
-
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
-}
-tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
-
-// next to the other loaders' jars
-remapJar { destinationDirectory = layout.buildDirectory.dir('release') }
-
-processResources {
-    from(rootProject.file('common/icon.png')) { rename { 'swiftboot.png' } }
-    // Rust part for Windows, see native/README.md
-    from rootProject.file('native/target/release/swiftboot_native.dll')
-    def values = [version: project.version]
-    inputs.properties values
-    filesMatching('fabric.mod.json') { expand values }
-}
-
-jar {
-    from(rootProject.files('LICENSE', 'LICENSE.GPL', 'native/THIRD-PARTY.txt')) { into 'META-INF' }
-}
-
-// tests are plain main classes
-def programs = ['net.minecraft.world.phys.shapes.FastShapesTest', 'dev.swiftboot.game.startup.StateCombinationsTest',
-                'dev.swiftboot.game.ParallelResultsTest', 'dev.swiftboot.game.models.CompleteModelMapTest', 'dev.swiftboot.fabric.loading.LibJfShortcutTest'].collect { program ->
-    tasks.register("run${program.tokenize('.').last()}", JavaExec) {
-        group = 'verification'
-        mainClass = program
-        classpath = sourceSets.test.runtimeClasspath
-    }
-}
-tasks.named('test') {
-    enabled = false
-    dependsOn programs
 }

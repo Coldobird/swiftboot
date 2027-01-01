@@ -50,8 +50,6 @@ final class ClassLoading {
 
     private void beginClient() {
         NativeCode.closeInBackground();
-        LaunchHooks.when(Hooks.MENU_SHOWN, NativeCode::stopBackgroundClosing);
-        LaunchHooks.when(Hooks.FAILED, NativeCode::stopBackgroundClosing);
         try {
             MappedZips mapped = new MappedZips();
             LaunchHooks.optional(Hooks.READ_ENTRY, call -> mapped.read((FileSystem) call[0], call[1]));
@@ -79,6 +77,7 @@ final class ClassLoading {
             String name = (String) call[3];
             if (FIRST_CLASSES.contains(name)) {
                 Log.write("Starting Minecraft");
+                LaunchHooks.gameStarts();
                 mixins.finish();
             }
             classes.loaded((ClassLoader) call[0], name, (Class<?>) call[4]);
@@ -88,7 +87,7 @@ final class ClassLoading {
     }
 
     private CachedList cachedList(String file) {
-        return new CachedList(cache.resolve(file), installed);
+        return new CachedList(cache.resolve(file), installed::describe);
     }
 
     // false until the mixins are known

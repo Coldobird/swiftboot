@@ -4,8 +4,11 @@ pluginManagement {
         maven { url = 'https://maven.neoforged.net/releases' }
         gradlePluginPortal()
     }
+    plugins { id 'fabric-loom' version '1.16.3' }
 }
 rootProject.name = 'swiftboot'
 // common isn't a project, the loaders compile its sources themselves:
-// main is for all of them, early and forges only for NeoForge and Forge
-include 'neoforge', 'fabric', 'forge'
+// start (runs before the game) and main (part of the game) are for all of them, early and forges only for NeoForge and Forge,
+// mc1.20.1 and mc1.21.1 for the loaders of that Minecraft version
+// fabric is for 1.21.1, fabric-1.20.1 also compiles its src/main
+include 'neoforge', 'fabric', 'fabric-1.20.1', 'forge'

@@ -66,7 +66,7 @@ final class ClassPreloader {
         long start = System.nanoTime();
         for (int i = 0; i < count; i++) {
             boolean startsWithChanged = i < CHANGED_THREADS;
-            Warmup.start("classes " + i, () -> {
+            Background.start("classes " + i, () -> {
                 if (startsWithChanged) {
                     load(changed, nextChanged, loader, failed);
                 }

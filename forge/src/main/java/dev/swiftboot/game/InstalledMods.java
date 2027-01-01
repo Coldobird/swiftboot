@@ -17,6 +17,8 @@ import net.minecraftforge.fml.loading.LoadingModList;
 import org.objectweb.asm.Type;
 
 public final class InstalledMods {
+    /** Class name of the screen with all mods. */
+    public static final String LIST_SCREEN = "net.minecraftforge.client.gui.ModListScreen";
     private static final Type TITLE_SCREEN = Type.getObjectType("net/minecraft/client/gui/screens/TitleScreen");
 
     private InstalledMods() {
@@ -30,8 +32,13 @@ public final class InstalledMods {
         return FMLPaths.GAMEDIR.get();
     }
 
-    /** Names of the Java modules of mods that have their own title screen. */
-    public static Set<String> modulesWithTitleScreen() {
+    /** The Java module, each mod has its own. */
+    public static String modOf(Class<?> type) {
+        return String.valueOf(type.getModule().getName());
+    }
+
+    /** The mods that have their own title screen, named like in {@link #modOf}. */
+    public static Set<String> withTitleScreen() {
         return ModList.get().getModFiles().stream()
             .filter(mod -> mod.getFile().getScanResult().getClasses().stream().anyMatch(type -> TITLE_SCREEN.equals(type.parent())))
             .map(mod -> mod.moduleName()).collect(Collectors.toSet());

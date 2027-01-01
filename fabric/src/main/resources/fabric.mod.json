@@ -23,14 +23,15 @@
     "swiftboot.mixins.json",
     "swiftboot.mods.mixins.json",
     "swiftboot.fabric.mixins.json",
+    "swiftboot.menu.mixins.json",
     "swiftboot.reload.mixins.json",
     "swiftboot.shaders.mixins.json",
     "swiftboot.timer.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.10",
-    "java": ">=21",
-    "minecraft": "1.21.1"
+    "fabricloader": ">=${loader}",
+    "java": ">=${java}",
+    "minecraft": "${minecraft}"
   },
   "suggests": {
     "modernfix": "*"

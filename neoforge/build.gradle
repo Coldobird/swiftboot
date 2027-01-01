@@ -21,13 +21,14 @@ sourceSets {
     main {
         java.source shared
         java.srcDir "$common/forges/java"
-        resources.srcDir "$common/main/resources"
+        java.srcDir "$common/mc1.21.1/java"
+        resources.srcDirs "$common/main/resources", "$common/mc1.21.1/resources"
         compileClasspath = stubs.output + compileClasspath
     }
     // service and agent classes, loaded by ModLauncher before the game
-    early { java.srcDir "$common/early/java" }
+    early { java.srcDirs "$common/start/java", "$common/early/java" }
     test {
-        java.srcDir "$common/test/java"
+        java.srcDirs "$common/test/java", "$common/mc1.21.1/test"
         compileClasspath = early.output + compileClasspath
         runtimeClasspath = early.output + runtimeClasspath
     }

@@ -21,6 +21,11 @@ final class ByteSearch {
         return false;
     }
 
+    /** Where it starts, or -1. */
+    static int indexOf(byte[] data, byte[] text) {
+        return oneCharPerByte(data).indexOf(oneCharPerByte(text));
+    }
+
     // ISO 8859-1 maps each byte to one char, so this gets us the String.indexOf intrinsic
     private static String oneCharPerByte(byte[] bytes) {
         return new String(bytes, StandardCharsets.ISO_8859_1);

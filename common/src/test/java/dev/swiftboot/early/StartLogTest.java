@@ -81,11 +81,12 @@ public final class StartLogTest {
     @SuppressWarnings("unchecked")
     private void play(End end) throws Exception {
         StartLog log = StartLog.begin(game, "Swiftboot 1.2.3");
-        log.whenMenuShows(log::finish);
+        log.stepWhenMenuShows();
         writeProblems();
         log.step("A step");
         if (end == End.IN_THE_MENU) {
             ((Consumer<String>) System.getProperties().get(Hooks.GRAPHICS)).accept("Some Card, OpenGL 4.6");
+            log.finish();
         }
         Files.writeString(game.resolve("report.txt"), ((Supplier<String>) System.getProperties().get(Hooks.REPORT)).get());
         if (end == End.CRASH) {

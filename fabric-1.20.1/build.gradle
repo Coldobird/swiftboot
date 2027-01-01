@@ -1,0 +1,17 @@
+plugins { id 'fabric-loom' }
+
+ext {
+    minecraftVersion = '1.20.1'
+    javaVersion = 17
+    loaderVersion = '0.14.21'
+}
+apply from: "$rootDir/fabric/shared.gradle"
+
+def fabric = rootProject.file('fabric/src')
+sourceSets {
+    main {
+        java.srcDir "$fabric/main/java"
+        resources.srcDir "$fabric/main/resources"
+    }
+    test.java.srcDir "$fabric/test/java"
+}

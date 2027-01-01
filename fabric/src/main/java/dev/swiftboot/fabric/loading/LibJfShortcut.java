@@ -36,20 +36,19 @@ public final class LibJfShortcut extends ForwardingTransformer {
         }
         installed = true;
         try {
-            Object loaderDelegate = read(LibJfShortcut.class.getClassLoader(), "delegate");
-            Field transformer = field(loaderDelegate.getClass(), "mixinTransformer");
-            if (!(transformer.get(loaderDelegate) instanceof IMixinTransformer libJf)
-                || !libJf.getClass().getName().equals(LIBJF + "AsmTransformer")) {
+            KnotLoader knot = new KnotLoader(LibJfShortcut.class.getClassLoader());
+            IMixinTransformer libJf = knot.transformer();
+            if (libJf == null || !libJf.getClass().getName().equals(LIBJF + "AsmTransformer")) {
                 return;
             }
             List<String> names = namesOfPatchedCode(libJf);
-            if (names == null || (boolean) read(libJf, "export") || (boolean) read(libJf, "debugLog")) {
+            if (names == null || (boolean) PrivateFields.read(libJf, "export") || (boolean) PrivateFields.read(libJf, "debugLog")) {
                 return;
             }
-            Field mixinField = field(libJf.getClass(), "delegate");
+            Field mixinField = PrivateFields.find(libJf.getClass(), "delegate");
             LibJfShortcut shortcut = new LibJfShortcut((IMixinTransformer) mixinField.get(libJf), libJf, names);
             mixinField.set(libJf, shortcut.new MixinResultTransformer());
-            transformer.set(loaderDelegate, shortcut);
+            knot.setTransformer(shortcut);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             Log.problem("Could not patch LibJF", e);
         }
@@ -57,29 +56,19 @@ public final class LibJfShortcut extends ForwardingTransformer {
 
     private static List<String> namesOfPatchedCode(Object libJf) throws ReflectiveOperationException {
         List<String> names = new ArrayList<>();
-        for (Object config : (Collection<?>) read(libJf, "asmConfigs")) {
-            for (Object patch : (Collection<?>) read(config, "patches")) {
-                Object methods = patch.getClass().getName().equals(INTERFACE_PATCH) ? read(patch, "methodPatch") : null;
+        for (Object config : (Collection<?>) PrivateFields.read(libJf, "asmConfigs")) {
+            for (Object patch : (Collection<?>) PrivateFields.read(config, "patches")) {
+                Object methods = patch.getClass().getName().equals(INTERFACE_PATCH) ? PrivateFields.read(patch, "methodPatch") : null;
                 if (methods == null || !methods.getClass().getName().equals(METHOD_PATCH)) {
                     return null;
                 }
-                names.add((String) read(patch, "targetInterface"));
-                for (Object method : ((Map<?, ?>) read(methods, "patches")).keySet()) {
-                    names.add((String) read(method, "name"));
+                names.add((String) PrivateFields.read(patch, "targetInterface"));
+                for (Object method : ((Map<?, ?>) PrivateFields.read(methods, "patches")).keySet()) {
+                    names.add((String) PrivateFields.read(method, "name"));
                 }
             }
         }
         return names;
-    }
-
-    private static Object read(Object owner, String name) throws ReflectiveOperationException {
-        return field(owner.getClass(), name).get(owner);
-    }
-
-    private static Field field(Class<?> type, String name) throws ReflectiveOperationException {
-        Field field = type.getDeclaredField(name);
-        field.setAccessible(true);
-        return field;
     }
 
     @Override
