@@ -18,15 +18,20 @@
 2. Put the jar in your `mods` folder.
 3. Install [ModernFix](https://modrinth.com/mod/modernfix) and launch Minecraft.
 
-Client-side · NeoForge 1.21.1 · Forge 1.20.1 · Fabric 1.21.1 (Loader 0.16.10+) and 1.20.1 (Loader 0.14.21+)
+| Minecraft | Mod loaders |
+|---|---|
+| 1.21.1 | NeoForge, Fabric (Loader 0.16.10 or newer) |
+| 1.20.1 | Forge, Fabric (Loader 0.14.21 or newer) |
 
-You'll get the full speedup on your second launch. If you change your mods or update Swiftboot, it'll rebuild the cache the next time you launch Minecraft.
+You only need Swiftboot on your own computer, not on the server.
+
+You'll get the full speedup on your second launch. After you change your mods or update Swiftboot, the next launch takes longer because Swiftboot has to update its cache.
 
 ## Faster startup
 
 All 11 modpacks reached the main menu faster. On average, the first launch with Swiftboot took **42% less time**, and later launches took **56% less time**.
 
-Here's where the 154 seconds it takes to launch All the Mods 10 go and how Swiftboot brings that down to 51 seconds from the second launch on.
+All the Mods 10 took 154 seconds to reach the main menu without Swiftboot. With Swiftboot, it took 51 seconds from the second launch on. Here's where the time went:
 
 <div align="center">
 
@@ -34,9 +39,19 @@ Here's where the 154 seconds it takes to launch All the Mods 10 go and how Swift
 
 </div>
 
-- **Finding the mods (62 to 22 seconds).** The mod loader opens every jar, scans its code and works out which mods need each other. Swiftboot opens jars on several CPU cores at once and saves the scan results. Next time, only new or changed mods need scanning. On Windows, a DLL written in Rust makes Java's file checks faster.
-- **Loading the mods (52 to 18 seconds).** Java loads and checks tens of thousands of classes. Swiftboot remembers which ones the last launch used and loads them ahead of time on idle CPU cores. On Fabric, it also keeps the classes that mods have changed, so the mod loader doesn't have to change them again. It skips the mod loader's processing for classes no mod changes and skips checks that the code has already passed. The Windows DLL unpacks mod files faster and lets CPU cores load classes without waiting for each other.
-- **Models and textures (40 to 11 seconds).** Swiftboot reads models on several CPU cores at once, combines block shapes faster and reuses shaders it has already prepared. Background tasks from other mods wait until Minecraft finishes the work it needs to do first. The main menu shows before this work is done. All the Mods 10 finishes the rest behind the menu in about 4 seconds.
+- **Finding the mods (62 to 22 seconds).** Swiftboot opens several mods at once and remembers what it found. Next time, it only has to look at new or changed mods.
+- **Loading the mods (52 to 18 seconds).** Swiftboot remembers which code the last launch needed and loads it ahead of time.
+- **Models and textures (40 to 11 seconds).** Swiftboot prepares them on several CPU cores at once. You see the main menu before they're all done, and the rest finishes behind it in about 4 seconds.
+
+<details>
+<summary>How it works in more detail</summary>
+
+- **Mods.** The mod loader opens every jar, scans its code and works out which mods need each other. Swiftboot saves the results of that scan.
+- **Code.** Java loads and checks tens of thousands of classes. Swiftboot loads the ones from the last launch on idle CPU cores. It doesn't repeat checks that the same code has already passed, and it skips the mod loader's work on classes that no mod changes. On Fabric, it also saves the classes that mods do change, so they don't have to be changed again at every launch.
+- **Models and textures.** Swiftboot combines block shapes faster and reuses shaders it has already prepared. On NeoForge and Forge, background tasks from other mods get less priority until Minecraft has loaded.
+- **Windows DLL.** It speeds up Java's file checks, unpacks mod files faster and lets CPU cores load classes without waiting for each other.
+
+</details>
 
 ## Faster resource reloads
 
@@ -57,7 +72,7 @@ The times end when the main menu shows. In the NeoForge and Forge packs, models 
 
 These times include the Windows DLL. On other systems, Swiftboot runs without it and saves less time.
 
-I used ModernFix for both runs, except in Cobblemon Official, where I added ModernFix and Swiftboot together. Smaller packs gain less.
+I used ModernFix with and without Swiftboot, except in Cobblemon Official, where I added both mods together. Smaller packs gain less.
 
 For resource reloads, I joined a world in each pack and timed one reload.
 
@@ -73,9 +88,12 @@ You can remove Swiftboot at any time without affecting your worlds.
 
 **Windows DLL.** On 64-bit Windows with an Intel or AMD processor, Swiftboot unpacks a small DLL into `.cache/swiftboot` in your game folder. It's written in [Rust](native) and speeds up how Java reads files. It uses code from [these projects](native/THIRD-PARTY.txt).
 
-**Internet access.** If you use Xaero's maps, Swiftboot downloads their version and supporter lists from `data.chocolateminecraft.com` earlier than usual. It skips this if you've disabled internet access in Xaero's settings.
+**Internet access.** Some mods download small files while Minecraft starts, and the game waits for them. Swiftboot starts these downloads earlier:
 
-On Fabric, Swiftboot also repeats the small downloads your mods made during the last launch, such as update checks, so the game doesn't have to wait for them. It sends the same request to the same address and gives the mod the answer. It leaves out requests with a query in the address or with headers that could contain a login. The list is in `.cache/swiftboot/requests.txt` and only used until you change your mods. Swiftboot makes no other internet requests.
+- **Xaero's maps:** their version and supporter lists from `data.chocolateminecraft.com`, unless you've turned off internet access in Xaero's settings.
+- **On Fabric:** Swiftboot repeats some small downloads from the last launch, such as update checks, and keeps the answers until the mods ask for them. It skips downloads that use a login, cookies or a proxy, and addresses with extra data after a `?`. The list is in `.cache/swiftboot/requests.txt` and starts over when you change your mods.
+
+Swiftboot makes no other internet requests.
 
 ## Code signing policy
 
@@ -85,7 +103,7 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 
 **Builds and approval.** [GitHub Actions](https://github.com/Coldobird/swiftboot/blob/main/.github/workflows/build.yml) builds the DLL from source for each release. [Coldobird](https://github.com/Coldobird) is the only committer, reviewer and approver, and will approve each signing by hand.
 
-**Privacy.** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it, except for the downloads described under [Internet access](#compatibility), which repeat what your mods do.
+**Privacy.** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it, except for the downloads described under [Internet access](#compatibility).
 
 ## Settings
 
@@ -94,10 +112,10 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 
 On NeoForge and Forge, open the mod list in Minecraft, pick Swiftboot and click **Config**, or edit `config/swiftboot.properties`. On Fabric, edit the file. Changes apply the next time you start Minecraft.
 
-- `skipRepeatedCodeChecks=true` skips Java's mod code verification until the main menu if you've already launched Minecraft once with the same mods. Set it to `false` to verify on every launch.
-- `showMenuEarly=true` shows the main menu while textures and models are still loading. You can use the menus meanwhile. If you join a world or server before that's done, the loading screen comes back for a few seconds first. If the game crashes while loading, the menu waits for everything again until you change your mods. Set it to `false` to always wait.
+- `skipRepeatedCodeChecks=true` skips Java's checks of the mods' code if Minecraft has already started once with the same mods. Set it to `false` to check at every launch.
+- `showMenuEarly=true` shows the main menu while textures and models are still loading. You can already use the menus. If you join a world or server before everything is loaded, the loading screen comes back for a few seconds. If the game crashes while loading, Swiftboot turns this off until you change your mods. Set it to `false` to always wait.
 - `useWindowsDll=true` uses the DLL described under [Compatibility](#compatibility). Set it to `false` if Minecraft crashes right after you start it. Everything else in Swiftboot still works.
-- `showStartTimer=true` shows how long the start has taken so far on the loading screen, and the total in the main menu for 15 seconds. It's off by default and counts from when Java started.
+- `showStartTimer=false` is the default. Set it to `true` to see on the loading screen how long the start has taken so far, and the total in the main menu for 15 seconds. It counts from when Java started.
 
 </details>
 
