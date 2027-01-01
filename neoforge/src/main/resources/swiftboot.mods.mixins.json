@@ -29,6 +29,7 @@
     "FancyMenuPreloadMixin",
     "MinecraftFonts",
     "OracleIndexMixin",
+    "TrimmedMapsMixin",
     "WeepingAngelsMixin"
   ],
   "injectors": {
