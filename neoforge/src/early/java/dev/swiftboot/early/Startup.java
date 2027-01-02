@@ -82,6 +82,12 @@ final class Startup {
         installPatches();
     }
 
+    Path extractGameJar(byte[] content) throws IOException {
+        Path jar = cache.resolve("swiftboot-game.jar");
+        AtomicFiles.writeIfChanged(jar, content);
+        return jar;
+    }
+
     void discoveryFinished() {
         log.step("Found the mods");
         zips.finish();

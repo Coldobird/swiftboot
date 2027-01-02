@@ -16,6 +16,8 @@
     "CobblemonAnimationsMixin",
     "FancyMenuPreloadMixin",
     "ModernFixModelsMixin",
+    "MoreCullingModelsMixin",
+    "MoreCullingShapesMixin",
     "MoreCullingSpritesMixin",
     "NativeImageAccessor"
   ],
