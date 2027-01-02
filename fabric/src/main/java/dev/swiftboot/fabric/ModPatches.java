@@ -11,6 +11,7 @@ public final class ModPatches extends InstalledTargets {
         "CobblemonAnimationsMixin", "cobblemon",
         "HighlightHandlerMixin", "resourcefullib",
         "ModernFixModelsMixin", "modernfix",
+        "MoreCullingModelsMixin", "moreculling",
         "MoreCullingShapesMixin", "moreculling");
 
     @Override

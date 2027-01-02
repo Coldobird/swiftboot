@@ -2,7 +2,8 @@ package dev.swiftboot.early;
 
 import cpw.mods.jarhandling.JarContents;
 import dev.swiftboot.agent.Log;
-import java.net.URL;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
 import net.neoforged.neoforgespi.ILaunchContext;
 import net.neoforged.neoforgespi.locating.IDiscoveryPipeline;
@@ -20,10 +21,19 @@ public final class GameModLocator implements IModFileCandidateLocator {
             return;
         }
         try {
-            URL nested = GameModLocator.class.getResource(NESTED_MOD);
-            pipeline.addJarContent(JarContents.of(Path.of(nested.toURI())), ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
+            pipeline.addJarContent(JarContents.of(gameJar()), ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
         } catch (Exception error) {
             Log.problem("Could not load the game patches", error);
+        }
+    }
+
+    // as a file of its own, because mods like Roxy 0.5 call toFile() on the path of every mod
+    private static Path gameJar() throws Exception {
+        try (InputStream nested = GameModLocator.class.getResourceAsStream(NESTED_MOD)) {
+            return Startup.begin().extractGameJar(nested.readAllBytes());
+        } catch (IOException error) {
+            Log.problem("Could not extract the game patches", error);
+            return Path.of(GameModLocator.class.getResource(NESTED_MOD).toURI());
         }
     }
 

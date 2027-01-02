@@ -47,9 +47,10 @@ final class LoaderPatches {
             new MethodHookPatch("transform", "([BLjava/lang/String;Ljava/lang/String;)[B", Hooks.TRANSFORM, Hooks.TRANSFORMED))),
         Map.entry("org/spongepowered/asm/util/Bytecode", List.of(new OpcodeNamesPatch())),
         Map.entry(LISTENER_MAP, List.of(new ListenerMapPatch())),
+        // Roxy 0.5 looks for everything in one scan and deletes libraries after extracting them
         Map.entry("net/rasanovum/roxy/loader/RoxyDependencyLocator", List.of(
-            new RoxyScanPatch(),
-            new MethodHookPatch("extract", "(" + JAR_CONTENTS + "Ljava/lang/String;)Ljava/nio/file/Path;", Hooks.LOAD_LIBRARY, Hooks.STORE_LIBRARY))),
+            beforeRoxy05(new RoxyScanPatch()),
+            beforeRoxy05(new MethodHookPatch("extract", "(" + JAR_CONTENTS + "Ljava/lang/String;)Ljava/nio/file/Path;", Hooks.LOAD_LIBRARY, Hooks.STORE_LIBRARY)))),
         Map.entry("net/rasanovum/roxy/loader/RoxyFabricModReader", List.of(
             new MethodHookPatch("patchJar", "(Ljava/nio/file/Path;Lcom/google/gson/JsonObject;)Ljava/nio/file/Path;", Hooks.LOAD_VOXY, Hooks.STORE_VOXY))));
 
@@ -59,6 +60,10 @@ final class LoaderPatches {
     static void registerHooks() {
         Hooks.put(AccessListPatch.HOOK, new AccessTargets());
         Hooks.put(CpuLoadPatch.HOOK, new CpuLoadPatch.CpuLoad());
+    }
+
+    private static Patch beforeRoxy05(Patch patch) {
+        return node -> node.methods.stream().anyMatch(method -> method.name.equals("containsVoxy")) && patch.apply(node);
     }
 
     private static Patch openMod(String method) {
